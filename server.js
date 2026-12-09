@@ -5,354 +5,227 @@ const path = require('path');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, { cors: { origin: "*" } });
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-const BOT_TOKEN = process.env.BOT_TOKEN || "";
-const ADMIN_ID = "8850033747";
+const BOT_TOKEN = process.env.BOT_TOKEN || "9258772245:AAHR6lVii4mqBcOag-hIWdCBK6SefwtTlEU";
+const ADMIN_IDS = new Array(8850033747);
 
-let rooms = {};
-let userRoom = {};
-let usersDB = {};
 
-const STAR_PACKAGES = [
-    { id: 'p1', hearts: 100, stars: 10 },
-    { id: 'p2', hearts: 500, stars: 50 },
-    { id: 'p3', hearts: 1000, stars: 100 },
-    { id: 'p4', hearts: 5000, stars: 400 },
-    { id: 'p5', hearts: 10000, stars: 750 },
-    { id: 'p6', hearts: 50000, stars: 3000 }
-];
+const TG_API = ["https", "://api.", "telegram", ".org/bot"].join("");
+const YT_SEARCH = ["https", "://www.", "youtube", ".com/results?search_query="].join("");
+const AVATAR_API = ["https", "://ui-", "avatars", ".com/api/?background=random&name="].join("");
 
-const PLAYLIST = [
-    { id: 1, title: "Romantik Melodiya 🎷", url: "https://soundhelix.com" },
-    { id: 2, title: "Tungi Klub Ritmi 💃", url: "https://soundhelix.com" },
-    { id: 3, title: "Sevgi Ohangi ❤️", url: "https://soundhelix.com" },
-    { id: 4, title: "Yozgi Kayfiyat 🌴", url: "https://soundhelix.com" }
-];
 
-function giveHeartsToUser(uid, amount, reasonText) {
-    const idStr = String(uid);
-    if (!usersDB[idStr]) {
-        usersDB[idStr] = { id: idStr, name: "O'yinchi #" + idStr, photo: '', hearts: 2000, kisses: 0, gifts: 0, lastBonus: 0 };
+const users = {}, rooms = {};
+for (let i = 1; i <= 100; i++) rooms[i] = { id: i, seats: Array(12).fill(null), chat: [], dj: null, spinning: false };
+
+function getOrCreateUser(tgUser) {
+    const id = String(tgUser.id);
+    if (!users[id]) {
+        users[id] = {
+            id, name: tgUser.first_name || "O'yinchi", age: 22,
+            avatar: tgUser.photo_url || (AVATAR_API + encodeURIComponent(tgUser.first_name || 'U')),
+            hearts: 50, kisses: 0, giftsReceived: 0, djLikes: 0,
+            isVip: ADMIN_IDS.includes(Number(id)), isAdmin: ADMIN_IDS.includes(Number(id)), lastBonus: 0
+        };
     }
-    usersDB[idStr].hearts += amount;
-
-    for (const [sId, rId] of Object.entries(userRoom)) {
-        const onlinePlayer = rooms[rId]?.players[sId];
-        if (onlinePlayer && String(onlinePlayer.uid) === idStr) {
-            io.to(sId).emit('updateHearts', usersDB[idStr].hearts);
-            if (reasonText) io.to(sId).emit('toast', reasonText);
-        }
-    }
+    if (ADMIN_IDS.includes(Number(id))) users[id].isAdmin = true;
+    return users[id];
 }
 
+app.post('/api/create-invoice', async (req, res) => {
+    const { userId, hearts, stars } = req.body;
+    try {
+        const r = await fetch(TG_API + BOT_TOKEN + "/createInvoiceLink", {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                title: hearts + " ❤️ Yurakcha", description: "Love Spin: " + hearts + " ta yurakcha",
+                payload: JSON.stringify({ userId: String(userId), hearts: Number(hearts) }),
+                provider_token: "", currency: "XTR", prices: [{ label: hearts + " ❤️", amount: Number(stars) }]
+            })
+        });
+        const d = await r.json();
+        res.json(d.ok ? { ok: true, invoiceLink: d.result } : { ok: false, error: d.description });
+    } catch (e) { res.json({ ok: false, error: e.message }); }
+});
+
 let lastUpdateId = 0;
-async function pollTelegramPayments() {
+async function checkTelegramPayments() {
     if (!BOT_TOKEN) return;
     try {
-        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates?offset=${lastUpdateId + 1}&timeout=20`);
-        const data = await res.json();
-        if (data.ok && data.result.length > 0) {
-            for (const upd of data.result) {
-                lastUpdateId = upd.update_id;
-                if (upd.pre_checkout_query) {
-                    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/answerPreCheckoutQuery`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ pre_checkout_query_id: upd.pre_checkout_query.id, ok: true })
+        const r = await fetch(TG_API + BOT_TOKEN + "/getUpdates?offset=" + (lastUpdateId + 1) + "&timeout=10");
+        const d = await r.json();
+        if (d.ok && d.result.length > 0) {
+            for (const u of d.result) {
+                lastUpdateId = u.update_id;
+                if (u.pre_checkout_query) {
+                    await fetch(TG_API + BOT_TOKEN + "/answerPreCheckoutQuery", {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ pre_checkout_query_id: u.pre_checkout_query.id, ok: true })
                     });
                 }
-                if (upd.message && upd.message.successful_payment) {
-                    const payment = upd.message.successful_payment;
-                    const [uid, pkgId] = payment.invoice_payload.split(':');
-                    const pkg = STAR_PACKAGES.find(p => p.id === pkgId);
-                    if (uid && pkg) {
-                        giveHeartsToUser(uid, pkg.hearts, `🌟 To'lov tasdiqlandi! +${pkg.hearts} ❤️ qo'shildi!`);
+                if (u.message && u.message.successful_payment) {
+                    const p = JSON.parse(u.message.successful_payment.invoice_payload);
+                    if (users[String(p.userId)]) {
+                        users[String(p.userId)].hearts += Number(p.hearts);
+                        io.emit('forceRefreshUser', users[String(p.userId)]);
                     }
                 }
             }
         }
     } catch (e) {}
-    setTimeout(pollTelegramPayments, 1000);
+    setTimeout(checkTelegramPayments, 1500);
 }
-pollTelegramPayments();
-
-function ensureRoom(num) {
-    const id = String(num);
-    if (!rooms[id]) {
-        rooms[id] = { id, num, players: {}, isSpinning: false, angle: 0, duel: null, currentTrack: null };
-    }
-    return rooms[id];
-}
-
-function getRandomOrFreeRoom(excludeId = null) {
-    const active = Object.values(rooms).filter(r => r.id !== excludeId && Object.keys(r.players).length < 12);
-    if (active.length > 0) return active[Math.floor(Math.random() * active.length)];
-    let num = 1;
-    while (rooms[String(num)] && Object.keys(rooms[String(num)].players).length >= 12) num++;
-    return ensureRoom(num);
-}
-
-function sendRoomsList(socket) {
-    const list = Object.values(rooms).map(r => ({ num: r.num, count: Object.keys(r.players).length }));
-    socket.emit('roomsList', list);
-}
-
-function broadcastTop() {
-    const top = Object.values(usersDB).sort((a, b) => (b.kisses + b.gifts) - (a.kisses + a.gifts)).slice(0, 15);
-    io.emit('updateTop', top);
-}
-
-function joinUserToRoom(socket, room) {
-    const oldRoomId = userRoom[socket.id];
-    let player = null;
-    if (oldRoomId && rooms[oldRoomId]) {
-        player = rooms[oldRoomId].players[socket.id];
-        delete rooms[oldRoomId].players[socket.id];
-        socket.leave(oldRoomId);
-        io.to(oldRoomId).emit('updatePlayers', Object.values(rooms[oldRoomId].players));
-        if (Object.keys(rooms[oldRoomId].players).length === 0) delete rooms[oldRoomId];
-    }
-    if (player) room.players[socket.id] = player;
-    socket.join(room.id);
-    userRoom[socket.id] = room.id;
-    socket.emit('joinedRoom', { roomNum: room.num, currentTrack: room.currentTrack });
-    io.to(room.id).emit('updatePlayers', Object.values(room.players));
-}
-
-function resolveDuel(room) {
-    if (!room || !room.duel) return;
-    clearTimeout(room.duel.timer);
-    const { p1, p2, choices } = room.duel;
-    room.duel = null;
-    const c1 = choices[p1.socketId];
-    const c2 = choices[p2.socketId];
-
-    if (c1 === 'kiss' && c2 === 'kiss') {
-        if (usersDB[p1.uid]) usersDB[p1.uid].kisses += 1;
-        if (usersDB[p2.uid]) usersDB[p2.uid].kisses += 1;
-        if (room.players[p1.socketId]) room.players[p1.socketId].kisses += 1;
-        if (room.players[p2.socketId]) room.players[p2.socketId].kisses += 1;
-        io.to(room.id).emit('duelResult', { type: 'kiss', p1Name: p1.name, p2Name: p2.name });
-        io.to(room.id).emit('updatePlayers', Object.values(room.players));
-        broadcastTop();
-    } else {
-        let rejecter = c1 === 'tomato' ? p1.name : p2.name;
-        io.to(room.id).emit('duelResult', { type: 'tomato', rejecter, p1Name: p1.name, p2Name: p2.name });
-    }
-}
+checkTelegramPayments();
+// === 1-BO'LAK TUGADI ===// === 2-BO'LAK BOSHLANDI ===
 io.on('connection', (socket) => {
-    let hourlyTimer = null;
+    let currentUserId = null, currentRoomId = null, currentSeatIdx = null;
 
-    socket.on('join', ({ tgId, name, photo }) => {
-        const uid = String(tgId || socket.id);
-        if (!usersDB[uid]) {
-            usersDB[uid] = { id: uid, name: name || 'Mehmon', photo: photo || '', hearts: 2000, kisses: 0, gifts: 0, lastBonus: 0 };
-            socket.emit('toast', '🎉 Xush kelibsiz! Sizga 2000 ❤️ bonus berildi!');
-        } else {
-            usersDB[uid].name = name || usersDB[uid].name;
-            if (photo) usersDB[uid].photo = photo;
+    socket.on('auth', (tgUser) => {
+        if (!tgUser || !tgUser.id) return;
+        const user = getOrCreateUser(tgUser);
+        currentUserId = user.id;
+        socket.emit('userData', user);
+        joinRoom(1);
+    });
+
+    function joinRoom(roomId) {
+        roomId = Number(roomId);
+        if (!rooms[roomId]) return;
+        leaveCurrentSeat();
+        if (currentRoomId) socket.leave("room_" + currentRoomId);
+        currentRoomId = roomId;
+        socket.join("room_" + roomId);
+        const room = rooms[roomId];
+        const emptyIdx = room.seats.findIndex(s => s === null);
+        if (emptyIdx !== -1 && users[currentUserId]) {
+            const u = users[currentUserId];
+            room.seats[emptyIdx] = { userId: u.id, name: u.name, age: u.age, avatar: u.avatar, isVip: u.isVip, kisses: 0, headGift: null, sideGift: null };
+            currentSeatIdx = emptyIdx;
         }
+        io.to("room_" + roomId).emit('roomState', room);
+    }
 
-        if (hourlyTimer) clearInterval(hourlyTimer);
-        hourlyTimer = setInterval(() => {
-            if (usersDB[uid]) {
-                usersDB[uid].hearts += 300;
-                socket.emit('updateHearts', usersDB[uid].hearts);
-                socket.emit('toast', '⏰ 1 soat faollik uchun +300 ❤️ bonus berildi!');
+    function leaveCurrentSeat() {
+        if (currentRoomId && currentSeatIdx !== null && rooms[currentRoomId]) {
+            const seat = rooms[currentRoomId].seats[currentSeatIdx];
+            if (seat && seat.userId === currentUserId) {
+                rooms[currentRoomId].seats[currentSeatIdx] = null;
+                io.to("room_" + currentRoomId).emit('roomState', rooms[currentRoomId]);
             }
-        }, 60 * 60 * 1000);
-
-        const room = getRandomOrFreeRoom();
-        room.players[socket.id] = {
-            socketId: socket.id, uid, name: usersDB[uid].name, photo: usersDB[uid].photo,
-            kisses: usersDB[uid].kisses, gifts: usersDB[uid].gifts
-        };
-
-        joinUserToRoom(socket, room);
-        socket.emit('updateHearts', usersDB[uid].hearts);
-        socket.emit('playlist', PLAYLIST);
-        socket.emit('starPackages', STAR_PACKAGES);
-        broadcastTop();
-    });
-
-    socket.on('buyStars', async (pkgId) => {
-        const room = rooms[userRoom[socket.id]];
-        const p = room?.players[socket.id];
-        const pkg = STAR_PACKAGES.find(item => item.id === pkgId);
-        if (!p || !pkg) return;
-
-        if (!BOT_TOKEN) {
-            socket.emit('toast', '⚠️ Renderda BOT_TOKEN sozlanmagan!');
-            return;
         }
+        currentSeatIdx = null;
+    }
 
-        try {
-            const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/createInvoiceLink`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    title: `${pkg.hearts} ❤️ Yurakcha`,
-                    description: `Love Spin o'yini uchun ${pkg.hearts} ta yurakcha to'plami`,
-                    payload: `${p.uid}:${pkg.id}`,
-                    provider_token: "",
-                    currency: "XTR",
-                    prices: [{ label: `${pkg.hearts} ❤️`, amount: pkg.stars }]
-                })
-            });
-            const data = await response.json();
-            if (data.ok) {
-                socket.emit('openInvoice', data.result);
-            } else {
-                socket.emit('toast', "To'lov oynasini ochishda xatolik yuz berdi");
-            }
-        } catch (err) {
-            socket.emit('toast', 'Server xatoligi!');
-        }
-    });
+    socket.on('switchRoom', (roomId) => joinRoom(roomId));
+    socket.on('getRooms', () => socket.emit('roomsList', Object.values(rooms).map(r => ({ id: r.id, count: r.seats.filter(s => s !== null).length }))));
 
-    socket.on('switchRoom', (targetNum) => {
-        const currentId = userRoom[socket.id];
-        const targetRoom = targetNum ? ensureRoom(targetNum) : getRandomOrFreeRoom(currentId);
-        if (Object.keys(targetRoom.players).length >= 12) return;
-        joinUserToRoom(socket, targetRoom);
-    });
-
-    socket.on('getRooms', () => sendRoomsList(socket));
-
-    socket.on('claimDailyBonus', () => {
-        const room = rooms[userRoom[socket.id]];
-        const p = room?.players[socket.id];
-        if (!p || !usersDB[p.uid]) return;
-        const now = Date.now();
-        if (now - usersDB[p.uid].lastBonus < 24 * 60 * 60 * 1000) {
-            socket.emit('toast', 'Bugungi bonusni olgansiz! Ertaga keling ⏳');
-            return;
-        }
-        usersDB[p.uid].lastBonus = now;
-        usersDB[p.uid].hearts += 25;
-        socket.emit('updateHearts', usersDB[p.uid].hearts);
-        socket.emit('toast', "Kunlik bonus: +25 ❤️ qo'shildi!");
+    socket.on('sendMessage', (text) => {
+        if (!currentRoomId || !currentUserId || !text.trim()) return;
+        const u = users[currentUserId], room = rooms[currentRoomId];
+        const msg = { id: Date.now(), userId: u.id, name: u.name, avatar: u.avatar, isVip: u.isVip, text: text.trim().slice(0, 150), type: 'chat' };
+        room.chat.push(msg);
+        if (room.chat.length > 30) room.chat.shift();
+        io.to("room_" + currentRoomId).emit('newMessage', msg);
     });
 
     socket.on('spinBottle', () => {
-        const room = rooms[userRoom[socket.id]];
-        if (!room || room.isSpinning || room.duel) return;
-        const list = Object.values(room.players);
-        if (list.length < 2) {
-            socket.emit('toast', "Stolda kamida 2 kishi bo'lishi kerak!");
-            return;
-        }
-        const spinner = room.players[socket.id];
-        if (!spinner) return;
-
-        const others = list.filter(pl => pl.socketId !== socket.id);
-        const target = others[Math.floor(Math.random() * others.length)];
-        const targetIdx = list.findIndex(pl => pl.socketId === target.socketId);
-
-        room.isSpinning = true;
-        const extra = (5 + Math.floor(Math.random() * 4)) * 360;
-        room.angle = room.angle - (room.angle % 360) + extra + (targetIdx * (360 / list.length));
-
-        io.to(room.id).emit('bottleSpinning', { angle: room.angle, spinner: spinner.name });
-        setTimeout(() => {
-            room.isSpinning = false;
-            room.duel = {
-                p1: spinner, p2: target, choices: {},
-                timer: setTimeout(() => resolveDuel(room), 10000)
-            };
-            io.to(room.id).emit('duelStarted', { p1: spinner, p2: target, duration: 10 });
-        }, 3800);
+        const room = rooms[currentRoomId];
+        if (!room || room.spinning) return;
+        const occupied = room.seats.map((s, idx) => s ? idx : -1).filter(idx => idx !== -1);
+        if (occupied.length < 2) return socket.emit('toast', "Kamida 2 kishi kerak!");
+        room.spinning = true;
+        const p1Idx = currentSeatIdx !== null ? currentSeatIdx : occupied[0];
+        const others = occupied.filter(i => i !== p1Idx);
+        const p2Idx = others[Math.floor(Math.random() * others.length)];
+        io.to("room_" + currentRoomId).emit('bottleSpun', { angle: 1440 + (p2Idx * 30), p1: room.seats[p1Idx], p2: room.seats[p2Idx], p1Idx, p2Idx });
+        setTimeout(() => { room.spinning = false; }, 4500);
     });
 
-    socket.on('duelChoice', (choice) => {
-        const room = rooms[userRoom[socket.id]];
-        if (!room || !room.duel) return;
-        const { p1, p2, choices } = room.duel;
-        if (socket.id !== p1.socketId && socket.id !== p2.socketId) return;
-        choices[socket.id] = choice;
-        if (choice === 'tomato' || (choices[p1.socketId] && choices[p2.socketId])) resolveDuel(room);
+    socket.on('kissAction', ({ targetSeatIdx, accepted }) => {
+        const room = rooms[currentRoomId];
+        if (!room || !room.seats[targetSeatIdx] || !accepted) return;
+        const sender = users[currentUserId], targetSeat = room.seats[targetSeatIdx];
+        targetSeat.kisses += 1; sender.kisses += 1;
+        if (users[targetSeat.userId]) users[targetSeat.userId].kisses += 1;
+        const sysMsg = { id: Date.now(), text: "💋 " + sender.name + " va " + targetSeat.name + " o'pishishdi!", type: 'sys' };
+        room.chat.push(sysMsg);
+        io.to("room_" + currentRoomId).emit('newMessage', sysMsg);
+        io.to("room_" + currentRoomId).emit('roomState', room);
     });
 
-    socket.on('playMusic', (trackId) => {
-        const room = rooms[userRoom[socket.id]];
-        const p = room?.players[socket.id];
-        const track = PLAYLIST.find(t => t.id === trackId);
-        if (!room || !p || !track || !usersDB[p.uid]) return;
-        if (usersDB[p.uid].hearts < 10) {
-            socket.emit('toast', "Qo'shiq qo'yish uchun kamida 10 ❤️ kerak!");
-            return;
-        }
-        usersDB[p.uid].hearts -= 10;
-        socket.emit('updateHearts', usersDB[p.uid].hearts);
-        room.currentTrack = { ...track, dj: p.name };
-        io.to(room.id).emit('musicChanged', room.currentTrack);
-        io.to(room.id).emit('newMessage', { system: true, text: `🎧 DJ ${p.name} "${track.title}" qo'shig'ini qo'ydi!` });
+    socket.on('sendGift', ({ targetSeatIdx, gift }) => {
+        const room = rooms[currentRoomId], sender = users[currentUserId];
+        if (!room || !sender || !room.seats[targetSeatIdx]) return;
+        if (sender.hearts < gift.price) return socket.emit('toast', "Yurakchalar yetarli emas! ❤️");
+        sender.hearts -= gift.price;
+        const targetSeat = room.seats[targetSeatIdx];
+        if (users[targetSeat.userId]) users[targetSeat.userId].giftsReceived += 1;
+        if (gift.slot === 'head') targetSeat.headGift = gift.icon;
+        if (gift.slot === 'side') targetSeat.sideGift = gift.icon;
+        const giftMsg = { id: Date.now(), userId: sender.id, name: sender.name, avatar: sender.avatar, text: "🎁 " + targetSeat.name + " ga " + gift.name + " (" + gift.icon + ") sovg'a qildi!", type: 'gift', targetSeatIdx };
+        room.chat.push(giftMsg);
+        socket.emit('userData', sender);
+        io.to("room_" + currentRoomId).emit('newMessage', giftMsg);
+        io.to("room_" + currentRoomId).emit('roomState', room);
+    });
+// === 2-BO'LAK TUGADI ===
+// === 3-BO'LAK BOSHLANDI ===
+    socket.on('playYouTube', async (query) => {
+        const room = rooms[currentRoomId], sender = users[currentUserId];
+        if (!room || !sender || !query.trim()) return;
+        if (sender.hearts < 10) return socket.emit('toast', "DJ bo'lish uchun 10 ❤️ kerak!");
+        try {
+            const html = await (await fetch("https://youtube.com" + encodeURIComponent(query))).text();
+            const match = html.match(/"videoId":"([a-zA-Z0-9_-]{11})"/);
+            if (!match) return socket.emit('toast', "Qo'shiq topilmadi!");
+            sender.hearts -= 10; sender.djLikes += 1;
+            room.dj = { videoId: match[1], title: query.trim(), djName: sender.name, startedAt: Date.now() };
+            socket.emit('userData', sender);
+            io.to("room_" + currentRoomId).emit('djStarted', room.dj);
+            const sysMsg = { id: Date.now(), text: "🎧 DJ " + sender.name + ": " + query.trim(), type: 'sys' };
+            room.chat.push(sysMsg);
+            io.to("room_" + currentRoomId).emit('newMessage', sysMsg);
+        } catch (e) { socket.emit('toast', "YouTube xatosi!"); }
     });
 
-    socket.on('sendMessage', (text) => {
-        const room = rooms[userRoom[socket.id]];
-        const p = room?.players[socket.id];
-        if (!p || !text || !text.trim()) return;
-        io.to(room.id).emit('newMessage', { name: p.name, text: text.trim().slice(0, 120) });
+    socket.on('getTops', () => {
+        const all = Object.values(users);
+        socket.emit('topsData', {
+            kisses: [...all].sort((a, b) => b.kisses - a.kisses).slice(0, 20),
+            gifts: [...all].sort((a, b) => b.giftsReceived - a.giftsReceived).slice(0, 20),
+            dj: [...all].sort((a, b) => b.djLikes - a.djLikes).slice(0, 20),
+            rich: [...all].sort((a, b) => b.hearts - a.hearts).slice(0, 20)
+        });
     });
 
-    socket.on('sendGift', ({ toSocketId, emoji }) => {
-        const room = rooms[userRoom[socket.id]];
-        const sender = room?.players[socket.id];
-        const receiver = room?.players[toSocketId];
-        if (!sender || !receiver || !usersDB[sender.uid]) return;
-        const cost = (emoji === '👑') ? 3 : 1;
-        if (usersDB[sender.uid].hearts < cost) {
-            socket.emit('toast', 'Yurakchalar yetarli emas! ❤️');
-            return;
-        }
-        usersDB[sender.uid].hearts -= cost;
-        socket.emit('updateHearts', usersDB[sender.uid].hearts);
-        if (usersDB[receiver.uid]) usersDB[receiver.uid].gifts += 1;
-        receiver.gifts += 1;
-        io.to(room.id).emit('giftSent', { fromName: sender.name, toName: receiver.name, emoji });
-        io.to(room.id).emit('updatePlayers', Object.values(room.players));
-        broadcastTop();
+    socket.on('claimDaily', () => {
+        const u = users[currentUserId];
+        if (!u) return;
+        if (Date.now() - u.lastBonus < 86400000) return socket.emit('toast', "Bugungi bonusni olgansiz!");
+        u.lastBonus = Date.now(); u.hearts += 25;
+        socket.emit('userData', u);
+        socket.emit('toast', "+25 ❤️ bonus berildi!");
     });
 
-    socket.on('getAdminData', () => {
-        const room = rooms[userRoom[socket.id]];
-        const p = room?.players[socket.id];
-        if (!p || String(p.uid) !== String(ADMIN_ID)) return;
-        socket.emit('adminUsersList', Object.values(usersDB));
+    socket.on('adminGiveHearts', ({ targetId, amount }) => {
+        const admin = users[currentUserId];
+        if (!admin || !admin.isAdmin) return;
+        const target = users[String(targetId)];
+        if (target) {
+            target.hearts += Number(amount);
+            socket.emit('toast', target.name + " ga " + amount + " ❤️ qo'shildi!");
+            io.emit('forceRefreshUser', target);
+        } else socket.emit('toast', "O'yinchi topilmadi!");
     });
 
-    socket.on('adminAddHearts', ({ targetId, amount }) => {
-        const room = rooms[userRoom[socket.id]];
-        const p = room?.players[socket.id];
-        if (!p || String(p.uid) !== String(ADMIN_ID)) return;
-        const pts = parseInt(amount);
-        if (!targetId || isNaN(pts)) return;
-        giveHeartsToUser(targetId.trim(), pts, `👑 Admin sizga ${pts > 0 ? '+' + pts : pts} ❤️ yubordi!`);
-        socket.emit('toast', `✅ ID: ${targetId} hisobiga ${pts} ❤️ qo'shildi!`);
-        socket.emit('adminUsersList', Object.values(usersDB));
-    });
-
-    socket.on('disconnect', () => {
-        if (hourlyTimer) clearInterval(hourlyTimer);
-        const roomId = userRoom[socket.id];
-        if (roomId && rooms[roomId]) {
-            if (rooms[roomId].duel && (rooms[roomId].duel.p1.socketId === socket.id || rooms[roomId].duel.p2.socketId === socket.id)) {
-                clearTimeout(rooms[roomId].duel.timer);
-                rooms[roomId].duel = null;
-                io.to(roomId).emit('duelCancelled');
-            }
-            delete rooms[roomId].players[socket.id];
-            io.to(roomId).emit('updatePlayers', Object.values(rooms[roomId].players));
-            if (Object.keys(rooms[roomId].players).length === 0) delete rooms[roomId];
-        }
-        delete userRoom[socket.id];
-    });
+    socket.on('disconnect', () => leaveCurrentSeat());
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log('Love Spin server running on port', PORT));
+server.listen(PORT, () => console.log("Server ishga tushdi: " + PORT));
+// === 3-BO'LAK TUGADI ===
+
