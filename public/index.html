@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Love Spin ❤️</title>
+  <script src="https://telegram.org"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background: radial-gradient(circle, #3b0d54, #140524); color: white; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    #header { text-align: center; padding: 10px; font-weight: bold; font-size: 18px; background: rgba(0,0,0,0.3); }
+    #table-area { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; }
+    #table { width: 260px; height: 260px; border-radius: 50%; border: 6px solid #ff4d94; background: rgba(255, 77, 148, 0.12); position: relative; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 25px rgba(255,77,148,0.4); }
+    #bottle { font-size: 55px; cursor: pointer; transition: transform 3.5s cubic-bezier(0.15, 0.85, 0.25, 1); user-select: none; z-index: 10; }
+    .player { position: absolute; width: 64px; text-align: center; font-size: 11px; transform: translate(-50%, -50%); }
+    .avatar { width: 44px; height: 44px; border-radius: 50%; background: #ff4d94; display: flex; align-items: center; justify-content: center; font-size: 22px; margin: 0 auto 3px; border: 2px solid white; }
+    #action-bar { text-align: center; padding: 6px; min-height: 44px; }
+    .btn { background: linear-gradient(45deg, #ff2a7a, #ff758c); border: none; color: white; padding: 9px 18px; border-radius: 20px; font-weight: bold; font-size: 14px; cursor: pointer; }
+    #chat-box { height: 170px; background: rgba(0,0,0,0.5); display: flex; flex-direction: column; border-top: 1px solid rgba(255,255,255,0.15); }
+    #messages { flex: 1; overflow-y: auto; padding: 8px; font-size: 13px; }
+    .msg { margin-bottom: 5px; }
+    .msg b { color: #ff75a0; }
+    #input-area { display: flex; padding: 6px; gap: 6px; background: rgba(0,0,0,0.4); }
+    #msg-input { flex: 1; padding: 8px 12px; border-radius: 18px; border: none; outline: none; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div id="header">🍾 Love Spin ❤️</div>
+  <div id="table-area">
+    <div id="table">
+      <div id="bottle" onclick="spinBottle()">🍾</div>
+      <div id="players-container"></div>
+    </div>
+  </div>
+  <div id="action-bar">
+    <button class="btn" onclick="spinBottle()">Shishani aylantirish 🍾</button>
+  </div>
+  <div id="chat-box">
+    <div id="messages"></div>
+    <div id="input-area">
+      <input type="text" id="msg-input" placeholder="Xabar yozing..." onkeypress="if(event.key==='Enter') sendMsg()">
+      <button class="btn" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    const socket = io();
+    const user = tg.initDataUnsafe?.user || { first_name: 'O‘yinchi_' + Math.floor(Math.random()*100) };
+    const avatars = ['😎', '🥰', '🥳', '😇', '🤠', '🦊', '🐱', '🐼'];
+    const myAvatar = avatars[Math.floor(Math.random() * avatars.length)];
+
+    socket.emit('join', { name: user.first_name, avatar: myAvatar });
+
+    socket.on('updatePlayers', (players) => {
+      const container = document.getElementById('players-container');
+      container.innerHTML = '';
+      const radius = 135;
+      players.forEach((p, i) => {
+        const angle = (i / players.length) * 2 * Math.PI - Math.PI / 2;
+        const x = 130 + radius * Math.cos(angle);
+        const y = 130 + radius * Math.sin(angle);
+        const div = document.createElement('div');
+        div.className = 'player';
+        div.style.left = x + 'px';
+        div.style.top = y + 'px';
+        div.innerHTML = `<div class="avatar">${p.avatar}</div><div>${p.name}</div>`;
+        container.appendChild(div);
+      });
+    });
+
+    function spinBottle() { socket.emit('spin'); }
+
+    socket.on('bottleSpun', (data) => {
+      document.getElementById('bottle').style.transform = `rotate(${data.angle}deg)`;
+      setTimeout(() => {
+        const bar = document.getElementById('action-bar');
+        bar.innerHTML = `<button class="btn" onclick="sendKiss('${data.target.name}')">💋 ${data.target.name} ga bo‘sa yuborish</button>`;
+        setTimeout(() => {
+          bar.innerHTML = `<button class="btn" onclick="spinBottle()">Shishani aylantirish 🍾</button>`;
+        }, 6000);
+      }, 3600);
+    });
+
+    function sendKiss(name) {
+      socket.emit('sendKiss', name);
+      document.getElementById('action-bar').innerHTML = `<button class="btn" onclick="spinBottle()">Shishani aylantirish 🍾</button>`;
+    }
+
+    function sendMsg() {
+      const input = document.getElementById('msg-input');
+      if (input.value.trim()) {
+        socket.emit('chatMessage', input.value.trim());
+        input.value = '';
+      }
+    }
+
+    socket.on('newMessage', (data) => {
+      const msgs = document.getElementById('messages');
+      msgs.innerHTML += `<div class="msg"><b>${data.sender}:</b> ${data.text}</div>`;
+      msgs.scrollTop = msgs.scrollHeight;
+    });
+  </script>
+</body>
+</html>
