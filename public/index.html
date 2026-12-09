@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -9,69 +8,118 @@
     <script src="/socket.io/socket.io.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-        body { background: radial-gradient(circle, #3b0d54, #140524); color: white; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-        #header { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; font-weight: bold; font-size: 16px; background: rgba(0,0,0,0.35); }
-        #status-bar { text-align: center; font-size: 13px; color: #ff85b3; padding: 6px; min-height: 28px; }
-        #table-area { flex: 1; position: relative; display: flex; justify-content: center; align-items: center; }
-        #circle { width: 250px; height: 250px; border: 3px solid #ff2e7e; border-radius: 50%; position: relative; box-shadow: 0 0 25px rgba(255,46,126,0.4); display: flex; justify-content: center; align-items: center; }
-        #bottle { font-size: 54px; transition: transform 4s cubic-bezier(0.15, 0.85, 0.25, 1); user-select: none; z-index: 5; }
-        .player { position: absolute; width: 52px; text-align: center; transform: translate(-50%, -50%); cursor: pointer; z-index: 10; }
-        .avatar { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #ff2e7e; background: #5c197a; margin: 0 auto; overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; }
-        .avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .pname { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; background: rgba(0,0,0,0.5); border-radius: 6px; padding: 1px 4px; }
-        #controls { text-align: center; padding: 8px; }
-        #spin-btn { background: linear-gradient(45deg, #ff2e7e, #ff6b6b); border: 2px solid #ffd166; color: white; padding: 11px 26px; border-radius: 25px; font-size: 15px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(255,46,126,0.5); }
-        #spin-btn:disabled { opacity: 0.5; }
-        #chat-box { height: 110px; overflow-y: auto; padding: 6px 12px; font-size: 12px; background: rgba(0,0,0,0.25); display: flex; flex-direction: column; gap: 4px; }
-        .msg { background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 10px; width: fit-content; max-width: 90%; }
-        .msg b { color: #ff75a0; }
-        #input-area { display: flex; gap: 8px; padding: 8px 10px; background: rgba(0,0,0,0.4); }
-        #msg-input { flex: 1; padding: 10px 14px; border-radius: 20px; border: none; outline: none; font-size: 14px; }
-        #send-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: #ff2e7e; color: white; font-size: 16px; cursor: pointer; }
-        #gift-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 100; justify-content: center; align-items: center; }
-        .modal-card { background: #2b093d; border: 2px solid #ff2e7e; border-radius: 16px; padding: 16px; width: 280px; text-align: center; }
-        .gifts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-        .gift-item { background: rgba(255,255,255,0.1); padding: 8px; border-radius: 10px; cursor: pointer; font-size: 22px; }
-        .gift-item span { display: block; font-size: 11px; margin-top: 2px; }
-        #gift-anim { position: fixed; top: 45%; left: 50%; transform: translate(-50%, -50%); font-size: 70px; z-index: 90; pointer-events: none; display: none; animation: pop 1.5s ease-out; }
-        @keyframes pop { 0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; } 50% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; } 100% { transform: translate(-50%, -60%) scale(1); opacity: 0; } }
+        body {
+            background: repeating-linear-gradient(90deg, #b57b45 0px, #c68b53 28px, #a86e39 30px);
+            color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+        }
+        #top-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: rgba(60,30,10,0.5); }
+        .pill { background: rgba(0,0,0,0.45); border: 1.5px solid rgba(255,255,255,0.4); border-radius: 18px; padding: 5px 11px; font-size: 13px; font-weight: bold; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        .icon-btn { width: 35px; height: 35px; border-radius: 50%; background: rgba(255,255,255,0.2); border: 1.5px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; }
+        #board { flex: 1; position: relative; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; }
+        .row-3 { display: flex; justify-content: space-around; align-items: center; height: 82px; }
+        .mid-area { flex: 1; display: flex; justify-content: space-between; align-items: center; }
+        .col-3 { display: flex; flex-direction: column; justify-content: space-around; height: 100%; width: 74px; align-items: center; }
+        .seat { width: 68px; height: 74px; background: rgba(0,0,0,0.28); border: 2px solid rgba(255,255,255,0.25); border-radius: 10px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; }
+        .seat.occupied { border-color: #ffd166; box-shadow: 0 2px 8px rgba(0,0,0,0.45); }
+        .seat img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+        .seat-initial { font-size: 22px; font-weight: bold; color: #ffd166; }
+        .seat-badge { position: absolute; top: 2px; right: 2px; background: #e63946; font-size: 10px; padding: 1px 5px; border-radius: 6px; z-index: 2; font-weight: bold; }
+        .seat-name { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7); font-size: 10px; text-align: center; padding: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
+        #center-zone { text-align: center; position: relative; cursor: pointer; }
+        #bottle { font-size: 64px; transition: transform 3.8s cubic-bezier(0.15, 0.85, 0.25, 1); user-select: none; filter: drop-shadow(0 6px 6px rgba(0,0,0,0.5)); }
+        #spin-hint { font-size: 12px; font-weight: bold; text-shadow: 0 1px 3px #000; margin-top: 4px; background: rgba(0,0,0,0.35); padding: 3px 10px; border-radius: 12px; }
+        #chat-panel { height: 135px; background: #f2f2f2; color: #222; border-top: 3px solid #d4a373; display: flex; flex-direction: column; }
+        #chat-list { flex: 1; overflow-y: auto; padding: 6px 10px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+        .chat-msg { background: #fff; padding: 5px 10px; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); width: fit-content; max-width: 90%; }
+        .chat-msg b { color: #d62828; }
+        #chat-form { display: flex; gap: 6px; padding: 6px 8px; background: #e5e5e5; }
+        #msg-input { flex: 1; border: none; border-radius: 18px; padding: 8px 14px; outline: none; font-size: 14px; }
+        #send-btn { width: 38px; height: 38px; border-radius: 50%; border: none; background: #e09f3e; color: #fff; font-size: 16px; cursor: pointer; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 50; justify-content: center; align-items: center; }
+        .card { background: #fff; color: #222; width: 300px; border-radius: 18px; padding: 16px; text-align: center; max-height: 80vh; overflow-y: auto; }
+        .btn-orange { width: 100%; background: #f4a261; color: #fff; border: none; padding: 10px; border-radius: 12px; font-weight: bold; font-size: 14px; margin: 10px 0; cursor: pointer; }
+        .list-row { display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; padding: 8px 12px; border-radius: 10px; margin-top: 6px; font-size: 13px; cursor: pointer; }
+        .gift-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+        .gift-box { background: #f8f9fa; border: 1px solid #ddd; border-radius: 10px; padding: 8px; cursor: pointer; font-size: 24px; }
+        .gift-box small { display: block; font-size: 11px; color: #e63946; font-weight: bold; }
+        #big-emoji { position: fixed; top: 45%; left: 50%; transform: translate(-50%, -50%); font-size: 75px; display: none; z-index: 80; pointer-events: none; }
     </style>
 </head>
 <body>
-    <div id="header">
-        <span>🍾 Love Spin ❤️</span>
-        <span id="player-count">0/12</span>
-    </div>
-    <div id="status-bar">Sovg'a yuborish uchun ishtirokchi ustiga bosing</div>
-    <div id="table-area">
-        <div id="circle">
-            <div id="bottle">🍾</div>
+    <div id="top-bar">
+        <div class="pill" onclick="openModal('bonus-modal')">❤️ <span id="hearts-count">50</span></div>
+        <div style="display:flex; gap:8px;">
+            <div class="icon-btn" onclick="openModal('bonus-modal')">⏱️</div>
+            <div class="icon-btn" onclick="openModal('top-modal')">🏆</div>
         </div>
-    </div>
-    <div id="controls">
-        <button id="spin-btn">Shishani aylantirish 🍾</button>
-    </div>
-    <div id="chat-box"></div>
-    <div id="input-area">
-        <input id="msg-input" type="text" placeholder="Xabar yozing...">
-        <button id="send-btn">➤</button>
+        <div class="pill" onclick="openRoomsModal()">Stol <span id="room-num">#1</span> 🔄</div>
     </div>
 
-    <div id="gift-modal">
-        <div class="modal-card">
-            <h4 id="gift-target-name">Sovg'a yuborish</h4>
-            <div class="gifts-grid">
-                <div class="gift-item" onclick="sendGift('🌹', 'Atirgul')">🌹<span>Atirgul</span></div>
-                <div class="gift-item" onclick="sendGift('❤️', 'Yurakcha')">❤️<span>Yurak</span></div>
-                <div class="gift-item" onclick="sendGift('💋', 'O\'pich')">💋<span>O'pich</span></div>
-                <div class="gift-item" onclick="sendGift('🧸', 'Ayiqcha')">🧸<span>Ayiqcha</span></div>
-                <div class="gift-item" onclick="sendGift('👑', 'Toj')">👑<span>Toj</span></div>
-                <div class="gift-item" onclick="sendGift('💍', 'Uzuk')">💍<span>Uzuk</span></div>
+    <div id="board">
+        <div class="row-3" id="row-top"></div>
+        <div class="mid-area">
+            <div class="col-3" id="col-left"></div>
+            <div id="center-zone" onclick="spin()">
+                <div id="bottle">🍾</div>
+                <div id="spin-hint">Butilkani aylantiring!</div>
             </div>
-            <button onclick="closeGiftModal()" style="padding:6px 16px; border-radius:12px; border:none; background:#555; color:white;">Yopish</button>
+            <div class="col-3" id="col-right"></div>
+        </div>
+        <div class="row-3" id="row-bottom"></div>
+    </div>
+
+    <div id="chat-panel">
+        <div id="chat-list"></div>
+        <div id="chat-form">
+            <input id="msg-input" type="text" placeholder="Xabar yozing...">
+            <button id="send-btn" onclick="sendChat()">➤</button>
         </div>
     </div>
-    <div id="gift-anim"></div>
+
+    <div id="rooms-modal" class="modal">
+        <div class="card">
+            <h3>Stolni almashtirish</h3>
+            <button class="btn-orange" onclick="switchRoom(null)">🎲 Tasodifiy stol!</button>
+            <div style="text-align:left; font-size:12px; color:#666;">Faol stollar:</div>
+            <div id="rooms-list"></div>
+            <button onclick="closeModal('rooms-modal')" style="margin-top:12px; padding:6px 18px; border:none; border-radius:10px;">Yopish</button>
+        </div>
+    </div>
+
+    <div id="top-modal" class="modal">
+        <div class="card">
+            <h3>🏆 Eng yaxshi o'yinchilar</h3>
+            <div id="top-list" style="margin-top:8px;">Yuklanmoqda...</div>
+            <button onclick="closeModal('top-modal')" style="margin-top:12px; padding:6px 18px; border:none; border-radius:10px;">Yopish</button>
+        </div>
+    </div>
+
+    <div id="bonus-modal" class="modal">
+        <div class="card">
+            <h3>⏱️ Aktiv o'yinchilar uchun</h3>
+            <p style="font-size:12px; color:#666; margin:6px 0;">Bepul yurakchalar oling!</p>
+            <div class="list-row"><span>10 daqiqa aktivlik</span><button onclick="claimBonus(20)" style="background:#e63946; color:#fff; border:none; padding:4px 10px; border-radius:8px;">+20 ❤️</button></div>
+            <div class="list-row"><span>Kunlik kirish bonusi</span><button onclick="claimBonus(50)" style="background:#e63946; color:#fff; border:none; padding:4px 10px; border-radius:8px;">+50 ❤️</button></div>
+            <button onclick="closeModal('bonus-modal')" style="margin-top:12px; padding:6px 18px; border:none; border-radius:10px;">Tushunarli</button>
+        </div>
+    </div>
+
+    <div id="gift-modal" class="modal">
+        <div class="card">
+            <h4 id="gift-title">Sovg'a yuborish</h4>
+            <div class="gift-grid">
+                <div class="gift-box" onclick="sendGift('💋', 1)">💋<small>❤️ 1</small></div>
+                <div class="gift-box" onclick="sendGift('🏆', 1)">🏆<small>❤️ 1</small></div>
+                <div class="gift-box" onclick="sendGift('🌹', 2)">🌹<small>❤️ 2</small></div>
+                <div class="gift-box" onclick="sendGift('👑', 3)">👑<small>❤️ 3</small></div>
+                <div class="gift-box" onclick="sendGift('🧨', 3)">🧨<small>❤️ 3</small></div>
+                <div class="gift-box" onclick="sendGift('💍', 5)">💍<small>❤️ 5</small></div>
+            </div>
+            <button onclick="closeModal('gift-modal')" style="padding:6px 18px; border:none; border-radius:10px;">Yopish</button>
+        </div>
+    </div>
+
+    <div id="big-emoji"></div>
 
     <script>
         const tg = window.Telegram?.WebApp;
@@ -79,95 +127,108 @@
 
         const socket = io();
         const user = tg?.initDataUnsafe?.user || {};
-        const myName = [user.first_name, user.last_name].filter(Boolean).join(' ') || 'O\'yinchi_' + Math.floor(Math.random()*100);
+        const myName = [user.first_name, user.last_name].filter(Boolean).join(' ') || 'O\'yinchi';
         const myPhoto = user.photo_url || '';
+        const myTgId = user.id ? String(user.id) : '';
 
-        socket.emit('join', { name: myName, photo: myPhoto });
+        socket.emit('join', { tgId: myTgId, name: myName, photo: myPhoto });
+        let targetSocketId = null;
 
-        const circle = document.getElementById('circle');
-        const bottle = document.getElementById('bottle');
-        const spinBtn = document.getElementById('spin-btn');
-        const statusBar = document.getElementById('status-bar');
-        const chatBox = document.getElementById('chat-box');
-        let selectedPlayerId = null;
-
-        socket.on('updatePlayers', (players) => {
-            document.getElementById('player-count').innerText = `${players.length}/12`;
-            document.querySelectorAll('.player').forEach(el => el.remove());
-
-            const radius = 125;
-            players.forEach((p, idx) => {
-                const angle = (idx / players.length) * 2 * Math.PI - Math.PI / 2;
-                const x = 125 + radius * Math.cos(angle);
-                const y = 125 + radius * Math.sin(angle);
-
-                const div = document.createElement('div');
-                div.className = 'player';
-                div.style.left = `${x}px`;
-                div.style.top = `${y}px`;
-                div.innerHTML = `
-                    <div class="avatar">${p.photo ? `<img src="${p.photo}">` : p.name[0].toUpperCase()}</div>
-                    <div class="pname">${p.name}</div>
-                `;
-                div.onclick = () => openGiftModal(p);
-                circle.appendChild(div);
+        function renderSeats(players) {
+            const zones = [
+                { el: document.getElementById('row-top'), start: 0, count: 3 },
+                { el: document.getElementById('col-right'), start: 3, count: 3 },
+                { el: document.getElementById('row-bottom'), start: 6, count: 3 },
+                { el: document.getElementById('col-left'), start: 9, count: 3 }
+            ];
+            zones.forEach(z => {
+                z.el.innerHTML = '';
+                for (let i = 0; i < z.count; i++) {
+                    const p = players[z.start + i];
+                    const seat = document.createElement('div');
+                    seat.className = 'seat' + (p ? ' occupied' : '');
+                    if (p) {
+                        const imgTag = p.photo ? `<img src="${p.photo}">` : `<span class="seat-initial">${p.name[0].toUpperCase()}</span>`;
+                        seat.innerHTML = imgTag + `<div class="seat-badge">💋${p.kisses}</div><div class="seat-name">${p.name}</div>`;
+                        seat.onclick = () => {
+                            targetSocketId = p.socketId;
+                            document.getElementById('gift-title').innerText = `Sovg'a: ${p.name}`;
+                            openModal('gift-modal');
+                        };
+                    } else {
+                        seat.innerHTML = `<span style="opacity:0.35; font-size:18px;">+</span>`;
+                    }
+                    z.el.appendChild(seat);
+                }
             });
-        });
+        }
 
-        spinBtn.onclick = () => socket.emit('spinBottle');
+        socket.on('joinedRoom', ({ roomNum }) => { document.getElementById('room-num').innerText = `#${roomNum}`; });
+        socket.on('updatePlayers', renderSeats);
+        socket.on('updateHearts', (h) => { document.getElementById('hearts-count').innerText = h; });
 
+        function spin() { socket.emit('spinBottle'); }
         socket.on('bottleSpinning', ({ angle, spinner }) => {
-            spinBtn.disabled = true;
-            statusBar.innerText = `${spinner} shishani aylantirmoqda...`;
-            bottle.style.transform = `rotate(${angle + 45}deg)`;
+            document.getElementById('spin-hint').innerText = `${spinner} aylantirmoqda...`;
+            document.getElementById('bottle').style.transform = `rotate(${angle}deg)`;
         });
-
         socket.on('spinFinished', ({ spinner, target }) => {
-            spinBtn.disabled = false;
-            statusBar.innerText = `🍾 Shisha ${target.name}ga tushdi!`;
-            addChat('Tizim', `🍾 ${spinner} aylantirdi ➡️ ${target.name}ga tushdi!`);
+            document.getElementById('spin-hint').innerText = `🍾 ${target.name}ga tushdi!`;
+            addChat('Tizim', `🍾 ${spinner} ➡️ ${target.name}ga tushdi!`);
         });
 
-        function sendMsg() {
-            const input = document.getElementById('msg-input');
-            if (input.value.trim()) {
-                socket.emit('sendMessage', input.value);
-                input.value = '';
+        function sendChat() {
+            const inp = document.getElementById('msg-input');
+            if (inp.value.trim()) {
+                socket.emit('sendMessage', inp.value);
+                inp.value = '';
             }
         }
-        document.getElementById('send-btn').onclick = sendMsg;
-        document.getElementById('msg-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMsg(); });
-
+        document.getElementById('msg-input').addEventListener('keypress', e => { if (e.key === 'Enter') sendChat(); });
         socket.on('newMessage', ({ name, text }) => addChat(name, text));
 
         function addChat(name, text) {
+            const box = document.getElementById('chat-list');
             const div = document.createElement('div');
-            div.className = 'msg';
+            div.className = 'chat-msg';
             div.innerHTML = `<b>${name}:</b> ${text}`;
-            chatBox.appendChild(div);
-            chatBox.scrollTop = chatBox.scrollHeight;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
         }
 
-        function openGiftModal(player) {
-            selectedPlayerId = player.id;
-            document.getElementById('gift-target-name').innerText = `${player.name}ga sovg'a:`;
-            document.getElementById('gift-modal').style.display = 'flex';
+        function openRoomsModal() {
+            socket.emit('getRooms');
+            openModal('rooms-modal');
         }
-        function closeGiftModal() { document.getElementById('gift-modal').style.display = 'none'; }
-
-        function sendGift(emoji, giftName) {
-            if (!selectedPlayerId) return;
-            socket.emit('sendGift', { toId: selectedPlayerId, giftEmoji: emoji, giftName });
-            closeGiftModal();
-        }
-
-        socket.on('giftReceived', ({ fromName, toName, emoji, giftName }) => {
-            addChat('🎁 Sovg\'a', `${fromName} ➡️ ${toName}ga ${emoji} (${giftName}) yubordi!`);
-            const anim = document.getElementById('gift-anim');
-            anim.innerText = emoji;
-            anim.style.display = 'block';
-            setTimeout(() => { anim.style.display = 'none'; }, 1500);
+        socket.on('roomsList', (list) => {
+            document.getElementById('rooms-list').innerHTML = list.map(r =>
+                `<div class="list-row" onclick="switchRoom(${r.num})"><span>🍾 Stol #${r.num}</span><span>👥 ${r.count}/12</span></div>`
+            ).join('') || 'Boshqa stollar yo\'q';
         });
+        function switchRoom(num) { socket.emit('switchRoom', num); closeModal('rooms-modal'); }
+
+        function sendGift(emoji, cost) {
+            socket.emit('sendGift', { toSocketId: targetSocketId, emoji, cost });
+            closeModal('gift-modal');
+        }
+        socket.on('giftAnim', ({ from, to, emoji }) => {
+            addChat('🎁 Sovg\'a', `${from} ➡️ ${to}ga ${emoji} yubordi!`);
+            const el = document.getElementById('big-emoji');
+            el.innerText = emoji;
+            el.style.display = 'block';
+            setTimeout(() => { el.style.display = 'none'; }, 1400);
+        });
+
+        function claimBonus(amount) { socket.emit('claimBonus', amount); closeModal('bonus-modal'); }
+
+        socket.on('updateTop', (list) => {
+            document.getElementById('top-list').innerHTML = list.map((u, i) =>
+                `<div class="list-row"><span><b>${i + 1}.</b> ${u.name}</span><span>💋${u.kisses} | 🎁${u.gifts}</span></div>`
+            ).join('') || 'Hali reyting bo\'sh';
+        });
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
     </script>
 </body>
 </html>
