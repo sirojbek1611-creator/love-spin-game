@@ -3,491 +3,310 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Love Spin ❤️</title>
-    <script>document.write('<scr'+'ipt src="https://telegram.org' + '/js/telegram-web-app.js"></scr'+'ipt>');</script>
+    <title>Seluy i Znakomsya</title>
+    <script>
+    const s = document.createElement('script');
+    s.src = 'https://telegram' + '.org/js/telegram-web-app.js';
+    document.head.appendChild(s);
+</script>
+
 
     <script src="/socket.io/socket.io.js"></script>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
-        body { background: radial-gradient(circle at center, #7c471b 0%, #4a260a 100%); color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-        #top-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: rgba(30, 14, 4, 0.78); z-index: 15; gap: 4px; }
-        .heart-box { display: flex; align-items: center; gap: 5px; background: rgba(0,0,0,0.45); padding: 4px 10px; border-radius: 20px; border: 1.5px solid #ff4d6d; cursor: pointer; font-weight: bold; font-size: 14px; }
-        .top-circle-btn { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(180deg, #f39c12, #d35400); border: 1.5px solid #ffeaa7; display: flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.4); }
-        .liga-badge { background: linear-gradient(180deg, #e67e22, #b33939); border: 1.5px solid #ffd166; border-radius: 14px; padding: 2px 8px; text-align: center; cursor: pointer; font-size: 11px; font-weight: bold; }
-        .liga-badge span { display: block; background: #fff; color: #333; border-radius: 8px; font-size: 9px; padding: 0 4px; margin-top: 1px; }
-        .room-btn { display: flex; align-items: center; gap: 5px; background: rgba(0,0,0,0.5); border: 1.5px solid #ffd166; border-radius: 18px; padding: 4px 10px; cursor: pointer; font-size: 12px; font-weight: bold; }
-        .room-count { background: #e67e22; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 11px; }
-        #dj-bar { background: rgba(0,0,0,0.6); padding: 4px 10px; font-size: 11px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,215,0,0.25); }
-        #dj-title { color: #ffd166; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 72%; }
-        #dj-btn { background: #e63946; border: none; color: #fff; padding: 3px 8px; border-radius: 10px; font-size: 10px; font-weight: bold; cursor: pointer; }
-        #table-wrapper { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-        .leaf { position: absolute; font-size: 38px; opacity: 0.85; pointer-events: none; z-index: 1; }
-        .leaf.tl { top: -5px; left: -5px; transform: rotate(45deg); }
-        .leaf.tr { top: -5px; right: -5px; transform: rotate(135deg); }
-        .leaf.bl { bottom: -5px; left: -5px; transform: rotate(-45deg); }
-        .leaf.br { bottom: -5px; right: -5px; transform: rotate(-135deg); }
-        #wood-table { width: 94vw; height: 94vw; max-width: 390px; max-height: 390px; border-radius: 50%; background: repeating-radial-gradient(circle at center, #d99b52 0px, #c8863b 18px, #b8742a 20px); border: 8px solid #8c4a19; box-shadow: inset 0 0 25px rgba(0,0,0,0.6), 0 8px 20px rgba(0,0,0,0.7); position: relative; }
-        .seat { position: absolute; width: 58px; height: 64px; margin-left: -29px; margin-top: -32px; border-radius: 12px; background: rgba(0,0,0,0.35); border: 2px solid rgba(255,255,255,0.4); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; z-index: 4; }
-        .seat.occupied { border-color: #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.6); }
-        .seat.vip { border: 2.5px solid #2ecc71; box-shadow: 0 0 10px #2ecc71; }
-        .seat img.ava { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
-        .seat-empty-plus { font-size: 20px; color: rgba(255,255,255,0.5); }
-        .head-gift { position: absolute; top: -14px; left: -10px; font-size: 24px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.7)); z-index: 6; pointer-events: none; }
-        .side-gift { position: absolute; bottom: 8px; right: -10px; font-size: 21px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.7)); z-index: 6; pointer-events: none; }
-        .kiss-badge { position: absolute; top: -6px; right: -6px; background: #e63946; color: #fff; border: 1.5px solid #fff; border-radius: 50%; min-width: 20px; height: 20px; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; z-index: 6; }
-        .seat-label { position: absolute; bottom: -14px; background: rgba(0,0,0,0.75); color: #fff; font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; white-space: nowrap; max-width: 72px; overflow: hidden; text-overflow: ellipsis; z-index: 5; }
-        #center-bottle-area { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 3; cursor: pointer; }
-        #bottle-svg { width: 44px; height: 115px; transition: transform 4s cubic-bezier(0.15, 0.85, 0.25, 1); filter: drop-shadow(0 6px 8px rgba(0,0,0,0.65)); }
-        #center-status { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 140px; font-size: 13px; font-weight: bold; text-align: center; text-shadow: 0 2px 4px #000, 0 0 8px #000; pointer-events: none; }
-        #yt-mini-box { display: none; position: absolute; right: 8px; bottom: 158px; width: 115px; height: 68px; border-radius: 8px; overflow: hidden; border: 2px solid #ffd166; box-shadow: 0 4px 10px rgba(0,0,0,0.7); z-index: 18; background: #000; }
-        #yt-mini-box iframe { width: 100%; height: 100%; border: none; pointer-events: none; }
-        #chat-container { background: linear-gradient(180deg, rgba(60,30,10,0.88), rgba(35,16,5,0.96)); border-top: 2px solid #a86e39; padding: 4px 8px 6px 8px; z-index: 15; }
-        #chat-messages { height: 104px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; margin-bottom: 5px; }
-        .chat-row { height: 24px; min-height: 24px; display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.08); border-radius: 6px; padding: 0 6px; font-size: 12px; }
-        .chat-row img { width: 18px; height: 18px; border-radius: 4px; object-fit: cover; flex-shrink: 0; }
-        .chat-name { font-weight: bold; color: #ffd166; white-space: nowrap; }
-        .chat-text { color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
-        .chat-reply-gift { background: #e63946; color: #fff; border: none; border-radius: 6px; padding: 1px 6px; font-size: 10px; font-weight: bold; cursor: pointer; flex-shrink: 0; }
-        #chat-input-bar { display: flex; gap: 6px; align-items: center; }
-        #chat-input { flex: 1; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); border-radius: 18px; padding: 7px 12px; color: #fff; font-size: 13px; outline: none; }
-        #chat-input::placeholder { color: rgba(255,255,255,0.65); }
-        #send-btn { width: 34px; height: 34px; border-radius: 50%; background: #f39c12; border: none; color: #fff; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        #duel-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 50; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
-        .duel-pair { display: flex; align-items: center; gap: 15px; margin: 15px 0; }
-        .duel-pair img { width: 75px; height: 75px; border-radius: 14px; border: 3px solid #ffd166; object-fit: cover; }
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 60; align-items: center; justify-content: center; padding: 15px; }
-        .modal-card { background: #fff; color: #222; width: 100%; max-width: 370px; border-radius: 18px; padding: 15px; max-height: 82vh; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 8px; }
-        .modal-body { overflow-y: auto; flex: 1; }
-        .close-modal { background: #888; color: #fff; border: none; padding: 8px; border-radius: 12px; width: 100%; margin-top: 10px; font-weight: bold; cursor: pointer; }
-        .tabs { display: flex; gap: 5px; margin-bottom: 10px; }
-        .tab-btn { flex: 1; padding: 6px; border: none; border-radius: 8px; background: #eee; font-weight: bold; font-size: 11px; cursor: pointer; }
-        .tab-btn.active { background: #e63946; color: #fff; }
-        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        .item-card { border: 1px solid #ddd; border-radius: 10px; padding: 8px 4px; text-align: center; cursor: pointer; background: #fafafa; }
-        .list-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-bottom: 1px solid #eee; font-size: 13px; cursor: pointer; }
-        #toast { position: fixed; top: 55px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.88); color: #ffd166; padding: 7px 16px; border-radius: 20px; font-size: 12px; z-index: 100; display: none; }
+        * { box-sizing: border-box; user-select: none; }
+        body {
+            margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at center, #3b1361 0%, #160529 100%);
+            color: white; display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+        }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 12px; background: rgba(0, 0, 0, 0.5); font-weight: bold; font-size: 13px;
+        }
+        .header-btns { display: flex; gap: 6px; }
+        .badge { background: rgba(255,255,255,0.14); padding: 5px 10px; border-radius: 14px; cursor: pointer; }
+        .table-area {
+            position: relative; flex: 1; display: flex; justify-content: center; align-items: center;
+        }
+        .table-circle {
+            width: 265px; height: 265px; border-radius: 50%;
+            border: 3px dashed rgba(255, 75, 139, 0.45);
+            box-shadow: 0 0 35px rgba(255, 75, 139, 0.18);
+            position: relative; display: flex; justify-content: center; align-items: center;
+        }
+        .bottle {
+            font-size: 54px; transition: transform 4s cubic-bezier(0.12, 0.8, 0.15, 1);
+            z-index: 5; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
+        }
+        .player {
+            position: absolute; width: 62px; text-align: center; font-size: 11px;
+            transform: translate(-50%, -50%); cursor: pointer; z-index: 10;
+        }
+        .player img {
+            width: 48px; height: 48px; border-radius: 50%; border: 2px solid #ff4b8b;
+            object-fit: cover; background: #222;
+        }
+        .player.active img { border-color: #00ffcc; box-shadow: 0 0 14px #00ffcc; }
+        .player-name {
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            background: rgba(0,0,0,0.65); padding: 2px 5px; border-radius: 8px; margin-top: 2px;
+        }
+        .controls {
+            padding: 8px; text-align: center; background: rgba(0,0,0,0.5); min-height: 72px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        #statusText { font-size: 13px; margin-bottom: 5px; color: #ffd1e3; }
+        button {
+            background: linear-gradient(45deg, #ff4b8b, #ff758c); color: white; border: none;
+            padding: 9px 18px; border-radius: 20px; font-weight: bold; font-size: 13px;
+            cursor: pointer; margin: 2px 4px; box-shadow: 0 4px 12px rgba(255, 75, 139, 0.4);
+        }
+        button:active { transform: scale(0.96); }
+        button.no { background: #444; box-shadow: none; }
+        .chat-box {
+            height: 140px; background: rgba(0,0,0,0.68); display: flex; flex-direction: column;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .messages { flex: 1; overflow-y: auto; padding: 7px 12px; font-size: 12.5px; line-height: 1.4; }
+        .msg-sys { color: #ff9ec4; font-style: italic; }
+        .chat-input { display: flex; border-top: 1px solid rgba(255,255,255,0.1); }
+        .chat-input input {
+            flex: 1; background: transparent; border: none; color: white; padding: 9px 12px;
+            outline: none; font-size: 13px;
+        }
+        .chat-input button { border-radius: 0; margin: 0; padding: 0 18px; box-shadow: none; }
+        
+        /* Modallar va Animatsiya */
+        .kiss-overlay {
+            position: fixed; inset: 0; display: none; justify-content: center; align-items: center;
+            background: rgba(0,0,0,0.6); z-index: 100; flex-direction: column; font-size: 70px;
+            animation: pop 0.4s ease;
+        }
+        @keyframes pop { 0% { transform: scale(0.5); } 100% { transform: scale(1); } }
+        .modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none;
+            justify-content: center; align-items: center; z-index: 90; padding: 20px;
+        }
+        .modal-card {
+            background: #240b42; border: 1px solid #ff4b8b; border-radius: 16px;
+            width: 100%; max-width: 320px; padding: 16px; text-align: center;
+        }
+        .gift-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+        .gift-item {
+            background: rgba(255,255,255,0.08); padding: 10px; border-radius: 10px; cursor: pointer;
+        }
+        .top-row {
+            display: flex; justify-content: space-between; padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 13px;
+        }
     </style>
 </head>
-<!-- === INDEX 1-BO'LAK TUGADI === -->
-<!-- === INDEX 2-BO'LAK BOSHLANDI === -->
 <body>
 
-<div id="top-bar">
-    <div class="heart-box" onclick="openModal('shop-modal')">
-        <span style="font-size:18px;">❤️</span>
-        <span id="my-hearts">50</span>
+<div class="header">
+    <div class="header-btns">
+        <div class="badge" id="myHearts" onclick="socket.emit('claimBonus')">❤️ 50 (+🎁)</div>
+        <div class="badge" id="myKisses">💋 0</div>
     </div>
-    <div class="top-circle-btn" onclick="openModal('shop-modal')">🎟️</div>
-    <div class="top-circle-btn" onclick="openDjPrompt()">💿</div>
-    <div class="liga-badge" onclick="openTops()">🏆 TOP<span id="my-kisses-badge">0 💋</span></div>
-    <div id="admin-btn" class="top-circle-btn" style="display:none; background:#2ecc71;" onclick="openModal('admin-modal')">👑</div>
-    <div class="room-btn" onclick="openRoomsModal()">
-        <span id="current-room-label">Stol 1</span>
-        <span class="room-count" id="room-player-count">1</span>
+    <div class="header-btns">
+        <div class="badge" onclick="openTop()">🏆 TOP</div>
+        <div class="badge" onclick="socket.emit('changeTable')">🔄 Stol</div>
     </div>
 </div>
 
-<div id="dj-bar">
-    <div id="dj-title">🎵 Musiqa qo'yilmagan (10 ❤️ evaziga DJ bo'ling)</div>
-    <button id="dj-btn" onclick="openDjPrompt()">🎧 Qo'shiq qo'yish</button>
-</div>
-
-<div id="table-wrapper">
-    <div class="leaf tl">🌿</div><div class="leaf tr">🌿</div>
-    <div class="leaf bl">🌿</div><div class="leaf br">🌿</div>
-    <div id="wood-table">
-        <div id="seats-layer"></div>
-        <div id="center-bottle-area" onclick="spinBottle()">
-            <svg id="bottle-svg" viewBox="0 0 60 160">
-                <defs>
-                    <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#0b6623"/>
-                        <stop offset="40%" stop-color="#2ecc71"/>
-                        <stop offset="70%" stop-color="#1e824c"/>
-                        <stop offset="100%" stop-color="#064216"/>
-                    </linearGradient>
-                </defs>
-                <rect x="22" y="4" width="16" height="10" rx="3" fill="#d4af37"/>
-                <path d="M23 14 L37 14 L40 50 C48 58 50 68 50 80 L50 148 C50 154 45 157 38 157 L22 157 C15 157 10 154 10 148 L10 80 C10 68 12 58 20 50 Z" fill="url(#glassGrad)" stroke="#a3e4d7" stroke-width="1.5"/>
-                <rect x="16" y="85" width="28" height="36" rx="4" fill="rgba(255,255,255,0.2)"/>
-            </svg>
-            <div id="center-status">Shishani aylantiring!</div>
-        </div>
+<div class="table-area">
+    <div class="table-circle" id="tableCircle">
+        <div class="bottle" id="bottle">🍾</div>
     </div>
 </div>
 
-<div id="yt-mini-box"><div id="yt-player-frame"></div></div>
-<div id="toast"></div>
+<div class="controls">
+    <div id="statusText">Stolga ulanilmoqda...</div>
+    <div id="actionButtons"></div>
+</div>
 
-<div id="chat-container">
-    <div id="chat-messages"></div>
-    <div id="chat-input-bar">
-        <input type="text" id="chat-input" placeholder="Xabar yozing..." maxlength="150" onkeydown="if(event.key==='Enter') sendChat()">
-        <button id="send-btn" onclick="sendChat()">➤</button>
+<div class="chat-box">
+    <div class="messages" id="messages"></div>
+    <div class="chat-input">
+        <input type="text" id="msgInput" placeholder="Umumiy chatga yozing..." onkeypress="if(event.key==='Enter') sendMsg()">
+        <button onclick="sendMsg()">➤</button>
     </div>
 </div>
 
-<div id="duel-modal">
-    <h3 style="color:#ffd166;">💋 Shisha to'xtadi!</h3>
-    <div class="duel-pair">
-        <div><img id="duel-p1-img" src=""><div id="duel-p1-name" style="font-size:12px;margin-top:4px;"></div></div>
-        <div style="font-size:28px;">❤️</div>
-        <div><img id="duel-p2-img" src=""><div id="duel-p2-name" style="font-size:12px;margin-top:4px;"></div></div>
-    </div>
-    <div style="display:flex; gap:12px;">
-        <button onclick="answerKiss(true)" style="background:#e63946;color:#fff;border:none;padding:12px 24px;border-radius:22px;font-weight:bold;font-size:15px;">💋 O'pish</button>
-        <button onclick="answerKiss(false)" style="background:#555;color:#fff;border:none;padding:12px 20px;border-radius:22px;font-weight:bold;font-size:15px;">❌ Rad etish</button>
-    </div>
+<!-- O'pishish animatsiyasi -->
+<div class="kiss-overlay" id="kissOverlay">
+    <div>💋❤️💋</div>
+    <div id="kissNames" style="font-size: 18px; margin-top: 10px; font-weight: bold;"></div>
 </div>
 
-<div id="rooms-modal" class="modal">
+<!-- Sovg'alar oynasi -->
+<div class="modal" id="giftModal">
     <div class="modal-card">
-        <div class="modal-header">
-            <h3>🏠 Xonalar (Stol 1 — Stol 100)</h3>
-            <button onclick="jumpRandomRoom()" style="background:#2ecc71;color:#fff;border:none;padding:5px 10px;border-radius:10px;font-size:11px;font-weight:bold;">⚡ Bo'sh stol</button>
+        <h3 id="giftTargetName" style="margin-top:0;">Sovg'a yuborish</h3>
+        <div class="gift-grid">
+            <div class="gift-item" onclick="sendGift('🌹 Atirgul', 5)">🌹 Atirgul<br><small>5 ❤️</small></div>
+            <div class="gift-item" onclick="sendGift('🍹 Kokteyl', 10)">🍹 Kokteyl<br><small>10 ❤️</small></div>
+            <div class="gift-item" onclick="sendGift('🧸 Ayiqcha', 20)">🧸 Ayiqcha<br><small>20 ❤️</small></div>
+            <div class="gift-item" onclick="sendGift('🍅 Pomidor', 2)">🍅 Pomidor<br><small>2 ❤️</small></div>
         </div>
-        <div class="modal-body" id="rooms-list-body"></div>
-        <button class="close-modal" onclick="closeModal('rooms-modal')">Yopish</button>
+        <button class="no" onclick="closeModals()">Yopish</button>
     </div>
 </div>
 
-<div id="gift-modal" class="modal">
+<!-- Reyting oynasi -->
+<div class="modal" id="topModal">
     <div class="modal-card">
-        <div class="modal-header"><h3 id="gift-target-title">🎁 Sovg'a yuborish</h3></div>
-        <div class="tabs">
-            <button class="tab-btn active" onclick="renderGiftTab('head', this)">👑 Boshga</button>
-            <button class="tab-btn" onclick="renderGiftTab('side', this)">🧸 Yonga</button>
-            <button class="tab-btn" onclick="renderGiftTab('vip', this)">💎 VIP (1-5 ❤️)</button>
-        </div>
-        <div class="modal-body"><div class="grid-3" id="gifts-grid"></div></div>
-        <button class="close-modal" onclick="closeModal('gift-modal')">Yopish</button>
+        <h3 style="margin-top:0;">🏆 Eng ko'p o'pishganlar</h3>
+        <div id="topListContainer"></div>
+        <button class="no" style="margin-top:12px;" onclick="closeModals()">Yopish</button>
     </div>
 </div>
 
-<div id="tops-modal" class="modal">
-    <div class="modal-card">
-        <div class="modal-header"><h3>🏆 TOP Reytinglar (OK uslubi)</h3></div>
-        <div class="tabs">
-            <button class="tab-btn active" onclick="showTopTab('kisses', this)">💋 O'pich</button>
-            <button class="tab-btn" onclick="showTopTab('gifts', this)">🎁 Sovg'a</button>
-            <button class="tab-btn" onclick="showTopTab('dj', this)">🎧 DJ</button>
-            <button class="tab-btn" onclick="showTopTab('rich', this)">❤️ Boylar</button>
-        </div>
-        <div class="modal-body" id="tops-list-body"></div>
-        <button class="close-modal" onclick="closeModal('tops-modal')">Yopish</button>
-    </div>
-</div>
-
-<div id="shop-modal" class="modal">
-    <div class="modal-card">
-        <div class="modal-header" style="justify-content:center;"><h3>❤️ Yurakcha Do'koni</h3></div>
-        <button onclick="socket.emit('claimDaily')" style="background:#16a085;color:#fff;border:none;padding:10px;border-radius:12px;font-weight:bold;margin-bottom:10px;cursor:pointer;">
-            🎁 Kunlik bepul bonus (+25 ❤️)
-        </button>
-        <div style="text-align:center;font-size:12px;color:#666;margin-bottom:8px;">Telegram Stars (🌟) orqali sotib olish:</div>
-        <div class="modal-body">
-            <div class="list-row" onclick="buyStars(100, 10)"><b>100 ❤️</b><span style="color:#f39c12;font-weight:bold;">10 🌟</span></div>
-            <div class="list-row" onclick="buyStars(500, 50)"><b>500 ❤️</b><span style="color:#f39c12;font-weight:bold;">50 🌟</span></div>
-            <div class="list-row" onclick="buyStars(1000, 100)"><b>1 000 ❤️</b><span style="color:#f39c12;font-weight:bold;">100 🌟</span></div>
-            <div class="list-row" onclick="buyStars(5000, 400)"><b>5 000 ❤️</b><span style="color:#f39c12;font-weight:bold;">400 🌟</span></div>
-            <div class="list-row" onclick="buyStars(10000, 750)"><b>10 000 ❤️</b><span style="color:#f39c12;font-weight:bold;">750 🌟</span></div>
-            <div class="list-row" onclick="buyStars(50000, 3000)"><b>50 000 ❤️</b><span style="color:#f39c12;font-weight:bold;">3000 🌟</span></div>
-        </div>
-        <button class="close-modal" onclick="closeModal('shop-modal')">Yopish</button>
-    </div>
-</div>
-
-<div id="admin-modal" class="modal">
-    <div class="modal-card">
-        <div class="modal-header"><h3>👑 Admin Panel (Yurakcha sotish)</h3></div>
-        <div style="display:flex;flex-direction:column;gap:10px;">
-            <input type="number" id="adm-target-id" placeholder="O'yinchi Telegram ID raqami" style="padding:10px;border:1px solid #ccc;border-radius:10px;">
-            <input type="number" id="adm-amount" placeholder="Yurakchalar soni (masalan: 5000)" style="padding:10px;border:1px solid #ccc;border-radius:10px;">
-            <button onclick="adminSendHearts()" style="background:#2ecc71;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:bold;">❤️ Yurakcha o'tkazish</button>
-        </div>
-        <button class="close-modal" onclick="closeModal('admin-modal')">Yopish</button>
-    </div>
-</div>
-<!-- === INDEX 2-BO'LAK TUGADI === -->
-<!-- === INDEX 3-BO'LAK BOSHLANDI === -->
 <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.expand(); tg.ready(); }
+
     const socket = io();
-
-    let me = null, currentRoom = null, selectedSeatIdx = null, activeDuelTargetIdx = null, topsCache = null;
-
-    const GIFTS = {
-        head: [
-            { name: "Oltin Toj", icon: "👑", price: 5, slot: "head" },
-            { name: "BOSS Kepka", icon: "🧢", price: 3, slot: "head" },
-            { name: "Silindr", icon: "🎩", price: 4, slot: "head" },
-            { name: "Shaytoncha", icon: "😈", price: 3, slot: "head" },
-            { name: "Farishta", icon: "😇", price: 4, slot: "head" },
-            { name: "Quyoncha", icon: "🐰", price: 2, slot: "head" },
-            { name: "Bantik", icon: "🎀", price: 1, slot: "head" },
-            { name: "Kovboy", icon: "🤠", price: 3, slot: "head" },
-            { name: "Dubulg'a", icon: "⛑️", price: 2, slot: "head" }
-        ],
-        side: [
-            { name: "Issiq Kofe", icon: "☕", price: 1, slot: "side" },
-            { name: "Kokteyl", icon: "🍸", price: 2, slot: "side" },
-            { name: "Atirgul", icon: "🌹", price: 2, slot: "side" },
-            { name: "Ayiqcha", icon: "🧸", price: 4, slot: "side" },
-            { name: "Tort", icon: "🎂", price: 3, slot: "side" },
-            { name: "Kalyan", icon: "💨", price: 4, slot: "side" },
-            { name: "Uzuk", icon: "💍", price: 5, slot: "side" },
-            { name: "Osh", icon: "🍛", price: 3, slot: "side" },
-            { name: "Pomidor", icon: "🍅", price: 1, slot: "side" }
-        ],
-        vip: [
-            { name: "VIP Toj", icon: "💎", price: 5, slot: "head" },
-            { name: "VIP Mashina", icon: "🏎️", price: 5, slot: "side" },
-            { name: "VIP Buket", icon: "💐", price: 5, slot: "side" },
-            { name: "VIP Sher", icon: "🦁", price: 5, slot: "head" },
-            { name: "VIP Olov", icon: "🔥", price: 4, slot: "side" },
-            { name: "VIP Yurak", icon: "💖", price: 5, slot: "side" }
-        ]
+    const tgUser = tg?.initDataUnsafe?.user;
+    const user = {
+        tgId: tgUser?.id || Math.floor(Math.random() * 1000000),
+        name: tgUser?.first_name || 'O‘yinchi_' + Math.floor(Math.random() * 100),
+        avatar: tgUser?.photo_url || ''
     };
 
-    const tgUser = (tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : {
-        id: Math.floor(100000 + Math.random() * 900000), first_name: "Mehmon"
-    };
-    socket.emit('auth', tgUser);
+    let selectedTargetId = null;
 
-    socket.on('userData', (u) => {
-        me = u;
-        document.getElementById('my-hearts').innerText = u.hearts;
-        document.getElementById('my-kisses-badge').innerText = u.kisses + " 💋";
-        if (u.isAdmin) document.getElementById('admin-btn').style.display = 'flex';
-    });
+    socket.emit('joinGame', user);
 
-    socket.on('forceRefreshUser', (u) => {
-        if (me && String(me.id) === String(u.id)) {
-            me = u;
-            document.getElementById('my-hearts').innerText = u.hearts;
+    socket.on('tableState', (state) => {
+        const circle = document.getElementById('tableCircle');
+        document.querySelectorAll('.player').forEach(el => el.remove());
+
+        const me = state.players.find(p => p.tgId === user.tgId);
+        if (me) {
+            document.getElementById('myHearts').innerText = '❤️ ' + me.hearts;
+            document.getElementById('myKisses').innerText = '💋 ' + me.kisses;
         }
-    });
 
-    socket.on('roomState', (room) => {
-        currentRoom = room;
-        document.getElementById('current-room-label').innerText = "Stol " + room.id;
-        document.getElementById('room-player-count').innerText = room.seats.filter(s => s !== null).length;
+        const radius = 132;
+        const center = 132;
+        state.players.forEach((p, i) => {
+            const angle = (i / state.players.length) * (2 * Math.PI) - Math.PI / 2;
+            const x = center + Math.cos(angle) * radius;
+            const y = center + Math.sin(angle) * radius;
 
-        const layer = document.getElementById('seats-layer');
-        layer.innerHTML = '';
+            const isTurn = state.turnPlayer && state.turnPlayer.tgId === p.tgId;
+            const avatarUrl = p.avatar || ('https://api.dicebear' + '.com/7.x/avataaars/svg?seed=' + p.tgId);
 
-        for (let i = 0; i < 12; i++) {
-            const rad = ((i * 30) - 90) * (Math.PI / 180);
-            const x = 50 + 41 * Math.cos(rad);
-            const y = 50 + 41 * Math.sin(rad);
 
-            const seat = room.seats[i];
             const div = document.createElement('div');
-            div.className = 'seat' + (seat ? ' occupied' : '') + (seat && seat.isVip ? ' vip' : '');
-            div.style.left = x + '%';
-            div.style.top = y + '%';
+            div.className = 'player' + (isTurn ? ' active' : '');
+            div.style.left = x + 'px';
+            div.style.top = y + 'px';
+            div.innerHTML = `<img src="${avatarUrl}"><div class="player-name">${p.name}</div>`;
+            
+            div.onclick = () => {
+                if (p.tgId !== user.tgId) {
+                    selectedTargetId = p.tgId;
+                    document.getElementById('giftTargetName').innerText = p.name + ' uchun sovg‘a';
+                    document.getElementById('giftModal').style.display = 'flex';
+                }
+            };
+            circle.appendChild(div);
+        });
 
-            if (seat) {
-                div.innerHTML =
-                    (seat.headGift ? '<div class="head-gift">' + seat.headGift + '</div>' : '') +
-                    '<div class="kiss-badge">' + seat.kisses + '</div>' +
-                    '<img class="ava" src="' + seat.avatar + '">' +
-                    (seat.sideGift ? '<div class="side-gift">' + seat.sideGift + '</div>' : '') +
-                    '<div class="seat-label">' + seat.name + ', ' + seat.age + '</div>';
-                div.onclick = () => openGiftForSeat(i, seat);
-            } else {
-                div.innerHTML = '<div class="seat-empty-plus">+</div>';
-            }
-            layer.appendChild(div);
+        const statusText = document.getElementById('statusText');
+        const actionBtns = document.getElementById('actionButtons');
+        actionBtns.innerHTML = '';
+
+        if (state.players.length < 2) {
+            statusText.innerText = 'Stolda kamida 2 kishi bo‘lishi kerak...';
+            return;
         }
 
-        const chatBox = document.getElementById('chat-messages');
-        chatBox.innerHTML = '';
-        room.chat.forEach(appendChatRow);
-        if (room.dj) startYouTubeMini(room.dj);
+        if (state.currentPair) {
+            const { spinnerId, targetId, spinnerName, targetName } = state.currentPair;
+            statusText.innerText = `${spinnerName} va ${targetName} o‘pishadimi? (10s)`;
+            if (user.tgId === spinnerId || user.tgId === targetId) {
+                actionBtns.innerHTML = `
+                    <button onclick="vote(true)">💋 O‘pish</button>
+                    <button class="no" onclick="vote(false)">❌ Rad etish</button>
+                `;
+            }
+        } else if (state.turnPlayer && !state.isSpinning) {
+            if (state.turnPlayer.tgId === user.tgId) {
+                statusText.innerText = 'Sizning navbatingiz!';
+                actionBtns.innerHTML = `<button onclick="spin()">🍾 Shishani aylantirish</button>`;
+            } else {
+                statusText.innerText = 'Navbat: ' + state.turnPlayer.name;
+            }
+        } else if (state.isSpinning) {
+            statusText.innerText = 'Shisha aylanmoqda...';
+        }
     });
 
-    socket.on('newMessage', appendChatRow);
+    socket.on('bottleSpinning', ({ angle }) => {
+        document.getElementById('bottle').style.transform = `rotate(${angle}deg)`;
+    });
 
-    function appendChatRow(msg) {
-        const box = document.getElementById('chat-messages');
-        const row = document.createElement('div');
-        row.className = 'chat-row';
-        if (msg.type === 'sys') {
-            row.innerHTML = '<span class="chat-text" style="color:#ffd166;font-weight:bold;">' + msg.text + '</span>';
-        } else {
-            row.innerHTML =
-                '<img src="' + (msg.avatar || '') + '">' +
-                '<span class="chat-name">' + msg.name + ':</span>' +
-                '<span class="chat-text">' + msg.text + '</span>' +
-                (msg.type === 'gift' ? '<button class="chat-reply-gift" onclick="openGiftByUserId(\'' + msg.userId + '\')">Javob 🎁</button>' : '');
+    socket.on('kissSuccess', ({ p1, p2 }) => {
+        addChat(`<span class="msg-sys">💋 ${p1} va ${p2} o‘pishishdi! (+1 💋)</span>`);
+        const overlay = document.getElementById('kissOverlay');
+        document.getElementById('kissNames').innerText = `${p1} ❤️ ${p2}`;
+        overlay.style.display = 'flex';
+        setTimeout(() => { overlay.style.display = 'none'; }, 2500);
+    });
+
+    socket.on('giftAnimation', ({ from, to, giftType }) => {
+        addChat(`<span class="msg-sys">🎁 ${from} ➔ ${to}: ${giftType}</span>`);
+    });
+
+    socket.on('sysMsg', (msg) => {
+        addChat(`<span class="msg-sys">${msg}</span>`);
+    });
+
+    socket.on('newMessage', ({ name, text }) => {
+        addChat(`<b>${name}:</b> ${text}`);
+    });
+
+    socket.on('bonusResult', ({ msg }) => { alert(msg); });
+
+    socket.on('topList', (list) => {
+        const box = document.getElementById('topListContainer');
+        box.innerHTML = list.map((u, idx) =>
+            `<div class="top-row"><span>${idx + 1}. ${u.name}</span><span>💋 ${u.kisses}</span></div>`
+        ).join('') || 'Hozircha ma’lumot yo‘q';
+        document.getElementById('topModal').style.display = 'flex';
+    });
+
+    function spin() { socket.emit('spinBottle'); }
+    function vote(val) {
+        socket.emit('voteKiss', val);
+        document.getElementById('actionButtons').innerHTML = '<i>Javob qabul qilindi...</i>';
+    }
+    function sendGift(giftType, cost) {
+        if (selectedTargetId) {
+            socket.emit('sendGift', { toTgId: selectedTargetId, giftType, cost });
+            closeModals();
         }
-        box.appendChild(row);
+    }
+    function openTop() { socket.emit('getTop'); }
+    function closeModals() {
+        document.getElementById('giftModal').style.display = 'none';
+        document.getElementById('topModal').style.display = 'none';
+    }
+    function sendMsg() {
+        const input = document.getElementById('msgInput');
+        if (input.value.trim()) {
+            socket.emit('chatMessage', input.value);
+            input.value = '';
+        }
+    }
+    function addChat(html) {
+        const box = document.getElementById('messages');
+        box.innerHTML += `<div>${html}</div>`;
         box.scrollTop = box.scrollHeight;
     }
-
-    function sendChat() {
-        const inp = document.getElementById('chat-input');
-        if (!inp.value.trim()) return;
-        socket.emit('sendMessage', inp.value);
-        inp.value = '';
-    }
-
-    function spinBottle() { socket.emit('spinBottle'); }
-
-    socket.on('bottleSpun', ({ angle, p1, p2, p1Idx, p2Idx }) => {
-        const bottle = document.getElementById('bottle-svg');
-        const status = document.getElementById('center-status');
-        status.innerText = "Aylanmoqda...";
-        bottle.style.transform = 'rotate(' + angle + 'deg)';
-
-        setTimeout(() => {
-            status.innerText = p1.name + " ❤️ " + p2.name;
-            if (me && (String(p1.userId) === String(me.id) || String(p2.userId) === String(me.id))) {
-                activeDuelTargetIdx = (String(p1.userId) === String(me.id)) ? p2Idx : p1Idx;
-                document.getElementById('duel-p1-img').src = p1.avatar;
-                document.getElementById('duel-p1-name').innerText = p1.name;
-                document.getElementById('duel-p2-img').src = p2.avatar;
-                document.getElementById('duel-p2-name').innerText = p2.name;
-                document.getElementById('duel-modal').style.display = 'flex';
-            }
-        }, 4100);
-    });
-
-    function answerKiss(accepted) {
-        document.getElementById('duel-modal').style.display = 'none';
-        if (activeDuelTargetIdx !== null) {
-            socket.emit('kissAction', { targetSeatIdx: activeDuelTargetIdx, accepted });
-            activeDuelTargetIdx = null;
-        }
-    }
-
-    function openGiftForSeat(idx, seat) {
-        selectedSeatIdx = idx;
-        document.getElementById('gift-target-title').innerText = "🎁 " + seat.name + " ga sovg'a";
-        renderGiftTab('head', document.querySelector('#gift-modal .tab-btn'));
-        openModal('gift-modal');
-    }
-
-    function openGiftByUserId(uid) {
-        if (!currentRoom) return;
-        const idx = currentRoom.seats.findIndex(s => s && String(s.userId) === String(uid));
-        if (idx !== -1) openGiftForSeat(idx, currentRoom.seats[idx]);
-    }
-
-    function renderGiftTab(type, btn) {
-        document.querySelectorAll('#gift-modal .tab-btn').forEach(b => b.classList.remove('active'));
-        if (btn) btn.classList.add('active');
-        const grid = document.getElementById('gifts-grid');
-        grid.innerHTML = '';
-        GIFTS[type].forEach(g => {
-            const card = document.createElement('div');
-            card.className = 'item-card';
-            card.innerHTML = '<div style="font-size:28px;">' + g.icon + '</div><div style="font-size:11px;font-weight:bold;">' + g.name + '</div><div style="color:#e63946;font-size:11px;font-weight:bold;">' + g.price + ' ❤️</div>';
-            card.onclick = () => {
-                socket.emit('sendGift', { targetSeatIdx: selectedSeatIdx, gift: g });
-                closeModal('gift-modal');
-            };
-            grid.appendChild(card);
-        });
-    }
-
-    function openDjPrompt() {
-        const q = prompt("Qo'shiq nomini yozing (10 ❤️ evaziga stoldagi hammaga eshitiladi):");
-        if (q && q.trim()) socket.emit('playYouTube', q.trim());
-    }
-
-    socket.on('djStarted', startYouTubeMini);
-
-    function startYouTubeMini(dj) {
-        document.getElementById('dj-title').innerText = "🎧 DJ " + dj.djName + ": " + dj.title;
-        const box = document.getElementById('yt-mini-box');
-        box.style.display = 'block';
-        const ytEmbed = ["https", "://www.", "youtube", ".com/embed/"].join("");
-        document.getElementById('yt-player-frame').innerHTML =
-            '<iframe src="' + ytEmbed + dj.videoId + '?autoplay=1&controls=0&loop=1&playlist=' + dj.videoId + '" allow="autoplay; encrypted-media"></iframe>';
-    }
-
-    function openRoomsModal() {
-        socket.emit('getRooms');
-        openModal('rooms-modal');
-    }
-    socket.on('roomsList', (list) => {
-        const body = document.getElementById('rooms-list-body');
-        body.innerHTML = '';
-        list.forEach(r => {
-            const row = document.createElement('div');
-            row.className = 'list-row';
-            row.innerHTML = '<b>Stol ' + r.id + '</b><span>👥 ' + r.count + ' / 12</span>';
-            row.onclick = () => {
-                socket.emit('switchRoom', r.id);
-                closeModal('rooms-modal');
-            };
-            body.appendChild(row);
-        });
-    });
-    function jumpRandomRoom() {
-        socket.emit('switchRoom', Math.floor(Math.random() * 100) + 1);
-        closeModal('rooms-modal');
-    }
-
-    function openTops() {
-        socket.emit('getTops');
-        openModal('tops-modal');
-    }
-    socket.on('topsData', (data) => {
-        topsCache = data;
-        showTopTab('kisses', document.querySelector('#tops-modal .tab-btn'));
-    });
-
-    function showTopTab(key, btn) {
-        document.querySelectorAll('#tops-modal .tab-btn').forEach(b => b.classList.remove('active'));
-        if (btn) btn.classList.add('active');
-        const body = document.getElementById('tops-list-body');
-        body.innerHTML = '';
-        if (!topsCache) return;
-        topsCache[key].forEach((u, i) => {
-            const val = key === 'kisses' ? u.kisses + ' 💋' : key === 'gifts' ? u.giftsReceived + ' 🎁' : key === 'dj' ? u.djLikes + ' 🎧' : u.hearts + ' ❤️';
-            body.innerHTML += '<div class="list-row"><span><b>#' + (i + 1) + '</b> ' + u.name + '</span><b>' + val + '</b></div>';
-        });
-    }
-
-    async function buyStars(hearts, stars) {
-        if (!me) return;
-        const res = await fetch('/api/create-invoice', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ userId: me.id, hearts, stars })
-        });
-        const data = await res.json();
-        if (data.ok && data.invoiceLink) {
-            tg.openInvoice(data.invoiceLink, (status) => {
-                if (status === 'paid') showToast("+" + hearts + " ❤️ muvaffaqiyatli qo'shildi!");
-            });
-        } else {
-            showToast("Xatolik: " + (data.error || "Qayta urining"));
-        }
-    }
-
-    function adminSendHearts() {
-        const targetId = document.getElementById('adm-target-id').value;
-        const amount = document.getElementById('adm-amount').value;
-        if (!targetId || !amount) return;
-        socket.emit('adminGiveHearts', { targetId, amount });
-        closeModal('admin-modal');
-    }
-
-    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
-    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-    function showToast(msg) {
-        const t = document.getElementById('toast');
-        t.innerText = msg;
-        t.style.display = 'block';
-        setTimeout(() => t.style.display = 'none', 3000);
-    }
-    socket.on('toast', showToast);
 </script>
 </body>
 </html>
