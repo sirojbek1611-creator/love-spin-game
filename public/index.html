@@ -1,312 +1,334 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Seluy i Znakomsya</title>
-    <script>
-    const s = document.createElement('script');
-    s.src = 'https://telegram' + '.org/js/telegram-web-app.js';
-    document.head.appendChild(s);
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Love Spin ❤️</title>
+<script>
+  const tgScript = document.createElement('script');
+  tgScript.src = 'https://telegram' + '.org/js/telegram-web-app.js';
+  document.head.appendChild(tgScript);
 </script>
-
-
-    <script src="/socket.io/socket.io.js"></script>
-    <style>
-        * { box-sizing: border-box; user-select: none; }
-        body {
-            margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-            background: radial-gradient(circle at center, #3b1361 0%, #160529 100%);
-            color: white; display: flex; flex-direction: column; height: 100vh; overflow: hidden;
-        }
-        .header {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 10px 12px; background: rgba(0, 0, 0, 0.5); font-weight: bold; font-size: 13px;
-        }
-        .header-btns { display: flex; gap: 6px; }
-        .badge { background: rgba(255,255,255,0.14); padding: 5px 10px; border-radius: 14px; cursor: pointer; }
-        .table-area {
-            position: relative; flex: 1; display: flex; justify-content: center; align-items: center;
-        }
-        .table-circle {
-            width: 265px; height: 265px; border-radius: 50%;
-            border: 3px dashed rgba(255, 75, 139, 0.45);
-            box-shadow: 0 0 35px rgba(255, 75, 139, 0.18);
-            position: relative; display: flex; justify-content: center; align-items: center;
-        }
-        .bottle {
-            font-size: 54px; transition: transform 4s cubic-bezier(0.12, 0.8, 0.15, 1);
-            z-index: 5; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
-        }
-        .player {
-            position: absolute; width: 62px; text-align: center; font-size: 11px;
-            transform: translate(-50%, -50%); cursor: pointer; z-index: 10;
-        }
-        .player img {
-            width: 48px; height: 48px; border-radius: 50%; border: 2px solid #ff4b8b;
-            object-fit: cover; background: #222;
-        }
-        .player.active img { border-color: #00ffcc; box-shadow: 0 0 14px #00ffcc; }
-        .player-name {
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-            background: rgba(0,0,0,0.65); padding: 2px 5px; border-radius: 8px; margin-top: 2px;
-        }
-        .controls {
-            padding: 8px; text-align: center; background: rgba(0,0,0,0.5); min-height: 72px;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-        }
-        #statusText { font-size: 13px; margin-bottom: 5px; color: #ffd1e3; }
-        button {
-            background: linear-gradient(45deg, #ff4b8b, #ff758c); color: white; border: none;
-            padding: 9px 18px; border-radius: 20px; font-weight: bold; font-size: 13px;
-            cursor: pointer; margin: 2px 4px; box-shadow: 0 4px 12px rgba(255, 75, 139, 0.4);
-        }
-        button:active { transform: scale(0.96); }
-        button.no { background: #444; box-shadow: none; }
-        .chat-box {
-            height: 140px; background: rgba(0,0,0,0.68); display: flex; flex-direction: column;
-            border-top: 1px solid rgba(255,255,255,0.1);
-        }
-        .messages { flex: 1; overflow-y: auto; padding: 7px 12px; font-size: 12.5px; line-height: 1.4; }
-        .msg-sys { color: #ff9ec4; font-style: italic; }
-        .chat-input { display: flex; border-top: 1px solid rgba(255,255,255,0.1); }
-        .chat-input input {
-            flex: 1; background: transparent; border: none; color: white; padding: 9px 12px;
-            outline: none; font-size: 13px;
-        }
-        .chat-input button { border-radius: 0; margin: 0; padding: 0 18px; box-shadow: none; }
-        
-        /* Modallar va Animatsiya */
-        .kiss-overlay {
-            position: fixed; inset: 0; display: none; justify-content: center; align-items: center;
-            background: rgba(0,0,0,0.6); z-index: 100; flex-direction: column; font-size: 70px;
-            animation: pop 0.4s ease;
-        }
-        @keyframes pop { 0% { transform: scale(0.5); } 100% { transform: scale(1); } }
-        .modal {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none;
-            justify-content: center; align-items: center; z-index: 90; padding: 20px;
-        }
-        .modal-card {
-            background: #240b42; border: 1px solid #ff4b8b; border-radius: 16px;
-            width: 100%; max-width: 320px; padding: 16px; text-align: center;
-        }
-        .gift-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
-        .gift-item {
-            background: rgba(255,255,255,0.08); padding: 10px; border-radius: 10px; cursor: pointer;
-        }
-        .top-row {
-            display: flex; justify-content: space-between; padding: 6px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 13px;
-        }
-    </style>
+<script src="/socket.io/socket.io.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Segoe UI', Roboto, sans-serif; }
+  body { background: radial-gradient(circle at center, #78421b 0%, #3d1e0a 70%, #1c0c03 100%); color: #fff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  .leaf { position: absolute; font-size: 56px; opacity: 0.75; pointer-events: none; z-index: 1; }
+  .leaf.tl { top: -10px; left: -10px; transform: rotate(135deg); }
+  .leaf.tr { top: -10px; right: -10px; transform: rotate(-135deg); }
+  .leaf.bl { bottom: 135px; left: -12px; transform: rotate(45deg); }
+  .leaf.br { bottom: 135px; right: -12px; transform: rotate(-45deg); }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; z-index: 10; background: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent); }
+  .hearts-box { display: flex; align-items: center; gap: 5px; background: rgba(0,0,0,0.55); padding: 4px 10px; border-radius: 20px; border: 1.5px solid #ff4d6d; cursor: pointer; }
+  .top-btns { display: flex; align-items: center; gap: 5px; }
+  .t-btn { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #ffd166; background: radial-gradient(circle, #ff9f1c, #d95d00); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer; }
+  .league-pill { display: flex; align-items: center; gap: 4px; background: #1a1b26; border: 1.5px solid #ffd166; border-radius: 16px; padding: 3px 7px; font-size: 10px; cursor: pointer; }
+  .table-badge { background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.25); padding: 3px 7px; border-radius: 10px; font-size: 10px; text-align: right; line-height: 1.2; }
+  .arena { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; z-index: 2; }
+  .wood-table { width: 326px; height: 326px; border-radius: 50%; background: repeating-radial-gradient(circle at center, #9c5a2b 0px, #85481e 18px, #6e3814 36px); border: 10px solid #4a2209; box-shadow: inset 0 0 35px rgba(0,0,0,0.75), 0 12px 30px rgba(0,0,0,0.85); position: relative; display: flex; align-items: center; justify-content: center; }
+  .inner-ring { width: 165px; height: 165px; border-radius: 50%; border: 3px dashed rgba(255, 215, 130, 0.25); display: flex; align-items: center; justify-content: center; position: relative; }
+  .bottle-wrap { width: 38px; height: 112px; cursor: pointer; z-index: 8; transition: transform 3.5s cubic-bezier(0.15, 0.85, 0.25, 1); display: flex; flex-direction: column; align-items: center; }
+  .bottle-cap { width: 12px; height: 10px; background: #e63946; border-radius: 3px 3px 0 0; }
+  .bottle-neck { width: 14px; height: 30px; background: linear-gradient(90deg, #1b5e20, #4caf50, #1b5e20); }
+  .bottle-body { width: 34px; height: 72px; border-radius: 10px 10px 6px 6px; background: linear-gradient(90deg, #0d3b14 0%, #2e7d32 35%, #81c784 55%, #1b5e20 100%); border: 1px solid #a5d6a7; display: flex; align-items: center; justify-content: center; }
+  .bottle-label { width: 24px; height: 28px; background: #fff8e7; border-radius: 4px; color: #c1121f; font-size: 13px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+  .seat { position: absolute; width: 60px; height: 66px; border-radius: 12px; background: rgba(35, 16, 5, 0.7); border: 2px solid rgba(255, 210, 140, 0.35); box-shadow: 0 4px 10px rgba(0,0,0,0.75); cursor: pointer; }
+  .seat.vip-seat { border: 2.5px solid #ffd700; box-shadow: 0 0 12px rgba(255, 215, 0, 0.75); }
+  .seat.empty { background: rgba(25, 10, 2, 0.45); border: 1.5px dashed rgba(255, 210, 140, 0.2); }
+  .seat img.avatar { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+  .seat-name { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.78); font-size: 9px; font-weight: 700; text-align: center; padding: 2px; border-radius: 0 0 10px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kiss-badge { position: absolute; top: -6px; right: -6px; background: #e63946; color: #fff; font-size: 9px; font-weight: 800; min-width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1.5px solid #fff; padding: 0 3px; }
+  .hat-badge { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); font-size: 21px; pointer-events: none; }
+  .corner-badge { position: absolute; bottom: 13px; right: -6px; font-size: 17px; pointer-events: none; }
+  .kiss-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.84); z-index: 25; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  .pair-cards { display: flex; align-items: center; gap: 18px; }
+  .pair-card { text-align: center; }
+  .pair-card img { width: 82px; height: 82px; border-radius: 16px; border: 3px solid #ff4d6d; object-fit: cover; }
+  .kiss-actions { display: flex; gap: 14px; }
+  .btn-kiss { background: linear-gradient(135deg, #ff4d6d, #c9184a); border: none; padding: 10px 22px; border-radius: 22px; color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; }
+  .btn-reject { background: #495057; border: none; padding: 10px 18px; border-radius: 22px; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .dj-mini { position: absolute; right: 8px; bottom: 148px; width: 116px; height: 72px; background: #000; border: 2px solid #ffd166; border-radius: 10px; z-index: 15; overflow: hidden; display: none; }
+  .dj-mini iframe { width: 100%; height: 100%; border: none; }
+  .dj-tag { position: absolute; top: 0; left: 0; right: 0; background: rgba(0,0,0,0.75); font-size: 8px; padding: 1px 4px; color: #ffd166; white-space: nowrap; overflow: hidden; }
+  .chat-box { height: 140px; background: linear-gradient(to top, rgba(20, 8, 2, 0.96), rgba(45, 20, 8, 0.85)); border-top: 1.5px solid rgba(255, 200, 120, 0.3); display: flex; flex-direction: column; z-index: 12; }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 6px 10px; display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+  .msg-row { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.38); padding: 4px 8px; border-radius: 10px; }
+  .msg-row img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+  .msg-gift { border: 1px solid rgba(255, 215, 0, 0.45); background: rgba(90, 40, 10, 0.65); justify-content: space-between; }
+  .reply-gift-btn { background: #ff4d6d; border: none; color: #fff; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 10px; cursor: pointer; }
+  .chat-input-bar { display: flex; gap: 6px; padding: 5px 8px; background: rgba(0,0,0,0.65); }
+  .chat-input-bar input { flex: 1; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); border-radius: 18px; padding: 6px 12px; color: #fff; font-size: 13px; outline: none; }
+  .chat-input-bar button { background: #ff9f1c; border: none; border-radius: 50%; width: 34px; height: 34px; color: #fff; font-size: 16px; cursor: pointer; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.84); z-index: 40; display: none; align-items: center; justify-content: center; padding: 14px; }
+  .modal-card { width: 100%; max-width: 390px; max-height: 84vh; background: linear-gradient(180deg, #3b1d0e, #1f0e06); border: 2px solid #d4a373; border-radius: 18px; padding: 14px; overflow-y: auto; position: relative; }
+  .close-btn { position: absolute; top: 10px; right: 12px; background: #e63946; border: none; color: #fff; width: 26px; height: 26px; border-radius: 50%; font-weight: bold; cursor: pointer; }
+  .tabs { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.15); }
+  .tab { background: rgba(255,255,255,0.1); border: none; color: #fff; padding: 5px 10px; border-radius: 12px; font-size: 11px; white-space: nowrap; cursor: pointer; }
+  .tab.active { background: #ff9f1c; font-weight: 800; }
+  .gifts-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; max-height: 52vh; overflow-y: auto; }
+  .gift-item { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 6px 4px; text-align: center; cursor: pointer; position: relative; }
+  .gift-item.vip { border-color: #ffd700; background: rgba(255, 215, 0, 0.14); }
+  .gift-item .g-ico { font-size: 25px; }
+  .gift-item .g-name { font-size: 9px; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gift-item .g-price { font-size: 10px; font-weight: 800; color: #ff758f; }
+  .vip-tag { position: absolute; top: 2px; left: 4px; font-size: 8px; background: #ffd700; color: #000; padding: 0 3px; border-radius: 4px; font-weight: 900; }
+  .admirer-box { margin-top: 12px; background: linear-gradient(135deg, #590d22, #800f2f); border: 1.5px solid #ff758f; border-radius: 12px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; }
+  .shop-row { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.08); padding: 10px; border-radius: 12px; margin-bottom: 8px; }
+  .shop-btn { background: #ff4d6d; border: none; color: #fff; padding: 6px 12px; border-radius: 14px; font-weight: 800; font-size: 12px; cursor: pointer; }
+</style>
 </head>
 <body>
+<div class="leaf tl">🌿</div><div class="leaf tr">🌿</div><div class="leaf bl">🌿</div><div class="leaf br">🌿</div>
 
-<div class="header">
-    <div class="header-btns">
-        <div class="badge" id="myHearts" onclick="socket.emit('claimBonus')">❤️ 50 (+🎁)</div>
-        <div class="badge" id="myKisses">💋 0</div>
-    </div>
-    <div class="header-btns">
-        <div class="badge" onclick="openTop()">🏆 TOP</div>
-        <div class="badge" onclick="socket.emit('changeTable')">🔄 Stol</div>
-    </div>
+<div class="top-bar">
+  <div class="hearts-box" onclick="openModal('shopModal')"><span style="font-size:19px;">❤️</span><span id="myHearts" style="font-weight:800;font-size:15px;">150</span></div>
+  <div class="top-btns">
+    <button class="t-btn" onclick="openModal('djModal')">🎧</button>
+    <button class="t-btn" onclick="spinWheel()">🎡</button>
+    <div class="league-pill" onclick="openModal('leagueModal')"><span>🏆 #13</span><span id="leagueTimer">14:52</span></div>
+    <button class="t-btn" onclick="openModal('shopModal')">🛍️</button>
+  </div>
+  <div class="table-badge"><div>Stol <b id="tableNum">1727</b></div><div>👥 <span id="playerCount">1</span>/12</div></div>
 </div>
 
-<div class="table-area">
-    <div class="table-circle" id="tableCircle">
-        <div class="bottle" id="bottle">🍾</div>
+<div class="arena">
+  <div class="wood-table" id="woodTable">
+    <div class="inner-ring">
+      <div class="bottle-wrap" id="bottle" onclick="requestSpin()">
+        <div class="bottle-cap"></div><div class="bottle-neck"></div>
+        <div class="bottle-body"><div class="bottle-label">❤️</div></div>
+      </div>
     </div>
+  </div>
 </div>
 
-<div class="controls">
-    <div id="statusText">Stolga ulanilmoqda...</div>
-    <div id="actionButtons"></div>
+<div class="kiss-overlay" id="kissOverlay">
+  <h3 style="color:#ffd166;">💋 Shisha sizlarni tanladi!</h3>
+  <div class="pair-cards">
+    <div class="pair-card"><img id="pairImg1" src="" /><div id="pairName1"></div></div>
+    <div style="font-size:32px;">❤️</div>
+    <div class="pair-card"><img id="pairImg2" src="" /><div id="pairName2"></div></div>
+  </div>
+  <div class="kiss-actions" id="kissBtns">
+    <button class="btn-kiss" onclick="sendKiss('kiss')">💋 O'pish</button>
+    <button class="btn-reject" onclick="sendKiss('reject')">❌ Rad etish</button>
+  </div>
+</div>
+
+<div class="dj-mini" id="djMini">
+  <div class="dj-tag" id="djTitle">🎧 DJ Musiqa</div>
+  <iframe id="ytFrame" src="" allow="autoplay; encrypted-media"></iframe>
 </div>
 
 <div class="chat-box">
-    <div class="messages" id="messages"></div>
-    <div class="chat-input">
-        <input type="text" id="msgInput" placeholder="Umumiy chatga yozing..." onkeypress="if(event.key==='Enter') sendMsg()">
-        <button onclick="sendMsg()">➤</button>
+  <div class="chat-messages" id="chatList"></div>
+  <div class="chat-input-bar">
+    <input type="text" id="chatInput" placeholder="Xabar yozing..." onkeydown="if(event.key==='Enter') sendChat()" />
+    <button onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="profileModal">
+  <div class="modal-card">
+    <button class="close-btn" onclick="closeModal('profileModal')">✕</button>
+    <div style="display:flex; gap:12px; align-items:center;">
+      <img id="profAvatar" src="" style="width:74px; height:74px; border-radius:16px; border:2px solid #ffd166; object-fit:cover;" />
+      <div>
+        <h3 id="profName">Ism, 22</h3>
+        <div style="font-size:12px; color:#ddd; margin-top:3px;" id="profMeta">📍 Toshkent • ♊ Egizaklar</div>
+        <div style="font-size:12px; margin-top:5px; color:#ffd166;" id="profStats">💋 0 • 🎁 0 • 🎧 0</div>
+      </div>
     </div>
-</div>
-
-<!-- O'pishish animatsiyasi -->
-<div class="kiss-overlay" id="kissOverlay">
-    <div>💋❤️💋</div>
-    <div id="kissNames" style="font-size: 18px; margin-top: 10px; font-weight: bold;"></div>
-</div>
-
-<!-- Sovg'alar oynasi -->
-<div class="modal" id="giftModal">
-    <div class="modal-card">
-        <h3 id="giftTargetName" style="margin-top:0;">Sovg'a yuborish</h3>
-        <div class="gift-grid">
-            <div class="gift-item" onclick="sendGift('🌹 Atirgul', 5)">🌹 Atirgul<br><small>5 ❤️</small></div>
-            <div class="gift-item" onclick="sendGift('🍹 Kokteyl', 10)">🍹 Kokteyl<br><small>10 ❤️</small></div>
-            <div class="gift-item" onclick="sendGift('🧸 Ayiqcha', 20)">🧸 Ayiqcha<br><small>20 ❤️</small></div>
-            <div class="gift-item" onclick="sendGift('🍅 Pomidor', 2)">🍅 Pomidor<br><small>2 ❤️</small></div>
-        </div>
-        <button class="no" onclick="closeModals()">Yopish</button>
+    <button class="btn-kiss" style="width:100%; margin-top:12px;" onclick="openGiftsForCurrent()">🎁 Sovg'a yuborish (1-5 ❤️)</button>
+    <div class="admirer-box">
+      <div><div style="font-size:10px; color:#ffb3c1;">👑 Sodiq muxlis (Ухаживает):</div><div style="font-weight:800; font-size:13px;" id="admirerName">Hozircha yo'q</div></div>
+      <div style="font-size:13px; font-weight:800; color:#ffd166;" id="admirerSpent">0 ❤️</div>
     </div>
+  </div>
 </div>
 
-<!-- Reyting oynasi -->
-<div class="modal" id="topModal">
-    <div class="modal-card">
-        <h3 style="margin-top:0;">🏆 Eng ko'p o'pishganlar</h3>
-        <div id="topListContainer"></div>
-        <button class="no" style="margin-top:12px;" onclick="closeModals()">Yopish</button>
-    </div>
+<div class="modal-bg" id="giftsModal">
+  <div class="modal-card">
+    <button class="close-btn" onclick="closeModal('giftsModal')">✕</button>
+    <h3 style="margin-bottom:8px;">🎁 Sovg'a: <span id="giftTargetName"></span></h3>
+    <div class="tabs" id="giftTabs"></div>
+    <div class="gifts-grid" id="giftsGrid"></div>
+  </div>
 </div>
 
+<div class="modal-bg" id="djModal">
+  <div class="modal-card">
+    <button class="close-btn" onclick="closeModal('djModal')">✕</button>
+    <h3>🎧 DJ Pult (3 ❤️)</h3>
+    <input type="text" id="ytUrlInput" placeholder="YouTube havola (youtu.be/...)" style="width:100%; padding:8px; border-radius:10px; border:1px solid #666; background:#111; color:#fff; margin:8px 0;" />
+    <button class="btn-kiss" style="width:100%; margin-bottom:10px;" onclick="playCustomDj()">▶️ Qo'yish (3 ❤️)</button>
+    <div class="shop-row"><span>🎵 Retro Dance Hit</span><button class="shop-btn" onclick="playPresetDj('dQw4w9WgXcQ','Retro Dance Hit')">3 ❤️</button></div>
+    <div class="shop-row"><span>🎵 Despacito Club</span><button class="shop-btn" onclick="playPresetDj('kJQP7kiw5Fk','Despacito Club')">3 ❤️</button></div>
+    <div class="shop-row"><span>🎵 Shape of You</span><button class="shop-btn" onclick="playPresetDj('JGwWNGJdvx8','Shape of You')">3 ❤️</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="shopModal">
+  <div class="modal-card">
+    <button class="close-btn" onclick="closeModal('shopModal')">✕</button>
+    <h3 style="margin-bottom:10px;">🛍️ Yurakchalar va VIP</h3>
+    <div class="shop-row"><span>❤️ +50 Yurakcha</span><button class="shop-btn" onclick="buyHearts(50)">Bonus</button></div>
+    <div class="shop-row"><span>💖 +200 Yurakcha</span><button class="shop-btn" onclick="buyHearts(200)">+20%</button></div>
+    <div class="shop-row"><span>👑 VIP Status (Oltin ramka)</span><button class="shop-btn" onclick="buyVip()">50 ❤️</button></div>
+    <div class="shop-row"><span>🎬 Reklama ko'rish</span><button class="shop-btn" onclick="watchAd()">+15 ❤️</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="leagueModal">
+  <div class="modal-card">
+    <button class="close-btn" onclick="closeModal('leagueModal')">✕</button>
+    <h3>🏆 Oltin Liga & Reyting</h3>
+    <p style="font-size:12px; color:#ffd166; margin:6px 0 10px;">Kunlik sovrin: 🧰 Oltin Sandiq (+500 ❤️)</p>
+    <div class="shop-row"><span>🥇 1. MARI 👑</span><b>412 💋</b></div>
+    <div class="shop-row"><span>🥈 2. Sardor_VIP</span><b>389 💋</b></div>
+    <div class="shop-row"><span>🥉 3. Madina</span><b>340 💋</b></div>
+    <div class="shop-row"><span>🔹 13. Siz</span><b>Ko'tariling!</b></div>
+  </div>
+</div>
 <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) { tg.expand(); tg.ready(); }
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) tg.expand();
+const socket = io();
+const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+const avUrl = 'https://api.dicebear' + '.com/7.x/avataaars/svg?seed=';
+const meInit = {
+  id: tgUser.id || 'user_' + Math.floor(Math.random() * 9000 + 1000),
+  name: tgUser.first_name || "O'yinchi",
+  avatar: tgUser.photo_url || (avUrl + Math.floor(Math.random() * 1000))
+};
+let myData = null, selectedTarget = null, currentRotation = 0;
 
-    const socket = io();
-    const tgUser = tg?.initDataUnsafe?.user;
-    const user = {
-        tgId: tgUser?.id || Math.floor(Math.random() * 1000000),
-        name: tgUser?.first_name || 'O‘yinchi_' + Math.floor(Math.random() * 100),
-        avatar: tgUser?.photo_url || ''
-    };
+const GIFT_DATA = [];
+const cats = [
+  { id: 'hat', label: '🎩 Bosh kiyim', slot: 'hat', items: ["👑 Oltin toj","🧢 BOSS kepka","🎩 Silindr","🏴‍☠️ Pirat shlyapa","⚔️ Viking dubulg'a","🐰 Quyon quloq","🐱 Mushuk quloq","😈 Shayton shox","🎀 Qizil bantik","🎓 Bitiruvchi","🤠 Kovboy","🥳 Bayram qalpoq","🪖 Kaska","👒 Yozgi shlyapa","🦸 Niqob","🧕 Ro'mol","👳 Salla","⛑️ Shlem","🎭 Venetsiya","🌸 Gul chambarak","🦄 Yakkashox","🐝 Asalari","🐸 Qurbaqa","🐼 Panda","🦊 Tulki","🦁 Sher","🐯 Yo'lbars","🐨 Koala","🐵 Maymun","🦉 Boyo'g'li","🦇 Ko'rshapalak","👽 O'zga sayyora","🤖 Robot","👻 Arvoh","🎃 Qovoq","🎅 Qorbobo"] },
+  { id: 'corner', label: '☕ Avatar yoni', slot: 'corner', items: ["💨 Kalyan","☕ Issiq kofe","🍹 Kokteyl","🧸 Ayiqcha","🌹 Qizil atirgul","🎂 Shirin tort","🥂 Shampan","💐 Guldasta","🍫 Shokolad","🍓 Qulupnay","🍦 Muzqaymoq","🍩 Ponchik","🍕 Pitsa","🍔 Burger","🍣 Sushi","🍷 Qizil vino","🍺 Pivo","🫖 Choynak","🧁 Keks","🍭 Konfet","🎈 Havo shari","🕯️ Sham","💎 Olmos","🎸 Gitara","🎤 Mikrofon","📷 Kamera","📱 iPhone","💻 MacBook","🎮 Joystik","🏀 To'p","⚽ Futbol to'pi","🏆 Kubok","🥇 Medal","🎨 Palitra","📚 Kitob","🔮 Sehrli shar"] },
+  { id: 'national', label: '🇺🇿 Milliy', slot: 'normal', items: ["🇺🇿 O'zbek do'ppi","🍲 Osh (Palov)","🇺🇿 Bayroq","🫖 Ko'k choy","🍉 Qovun-tarvuz","🥖 Issiq non","🍇 Uzum","🍑 Shaftoli","🎵 Dutor","🎶 Doira","🕌 Registon","👘 Chapon","🧣 Belbog'","🍯 Asal","🥜 Bodom","🍒 Gilos","🍎 Olma","🍐 Nok","🥕 Sabzi","🧅 Piyoz","🌶️ Qalampir","🍵 Piyola","🏺 Ko'za","🐪 Tuyacha","🐎 Tulpor","🦅 Humo qushi","🏔️ Chimyon","☀️ Quyosh","🌙 Hilol","⭐ Yulduz","🎪 Dorboz","💃 Lazgi","🥁 Karnay","🎺 Surnay","🧶 Gilam","🎁 Sovg'a quti"] },
+  { id: 'fun', label: '😜 Prikol', slot: 'normal', items: ["🍅 Pomidor otish","🔫 Avtomat","🪆 Vudu qo'g'irchoq","🍼 Soska","💩 Prikol","💣 Bomba","🧨 Petarda","🔨 Bolg'acha","🧹 Supurgi","🪣 Chelak","🧻 Qog'oz","🧦 Paypoq","🥿 Shipak","🍳 Tova","🌵 Kaktus","🕷️ O'rgimchak","🐍 Ilon","🐊 Timsoh","🦈 Akula","🦖 Dinozavr","🛸 NLO","🚀 Raketa","⚡ Chaqmoq","🔥 Olov","❄️ Qor parchasi","💧 Suv tomchisi","🌈 Kamalak","🎲 Kubik","🃏 Joker","🎯 Nishon","🧲 Magnit","🔑 Kalit","🔒 Qulf","⏰ Budilnik","💊 Tabletka","💉 Ukol"] },
+  { id: 'vip', label: '👑 VIP (5 ❤️)', slot: 'hat', vip: true, items: ["👑 Qirol toji","💎 VIP Olmos","🏎️ Ferrari","🚁 Vertolyot","🛥️ Yaxta","🏰 Qasr","🦁 Oltin Sher","🐉 Ajdarho","🦅 Oltin Burgut","🌟 Super Star","💍 Brilliant uzuk","⌚ Rolex soat","🍾 Dom Perignon","🌹 101 Atirgul","🧸 Gigant Ayiq","🔥 Olovli Yurak","⚡ Zeus chaqmog'i","🎭 VIP Niqob","🎩 Baron silindri","🪄 Sehrli tayoqcha","🛸 VIP Kema","🦄 Oltin Yakkashox","🏆 Jahon Kubogi","💰 Oltin xazina","💳 Black Card","🏝️ Shaxsiy orol","✈️ Samolyot","🗽 Ozodlik","🎡 VIP G'ildirak","🎆 Salyut","🌌 Galaktika","🪐 Saturn","🌞 Oltin Quyosh","🦢 Oqqush","🦚 Tovus","🦋 Oltin Kapalak"] }
+];
 
-    let selectedTargetId = null;
+cats.forEach(c => {
+  c.items.forEach((raw, iIdx) => {
+    const sp = raw.indexOf(' ');
+    GIFT_DATA.push({ id: c.id + '_' + iIdx, cat: c.id, slot: c.slot, vip: !!c.vip, icon: raw.slice(0, sp), name: raw.slice(sp + 1), price: c.vip ? 5 : ((iIdx % 5) + 1) });
+  });
+});
 
-    socket.emit('joinGame', user);
+const tabsEl = document.getElementById('giftTabs');
+cats.forEach((c, idx) => {
+  const b = document.createElement('button');
+  b.className = 'tab' + (idx === 0 ? ' active' : '');
+  b.textContent = c.label;
+  b.onclick = () => {
+    document.querySelectorAll('#giftTabs .tab').forEach(t => t.classList.remove('active'));
+    b.classList.add('active');
+    renderGifts(c.id);
+  };
+  tabsEl.appendChild(b);
+});
 
-    socket.on('tableState', (state) => {
-        const circle = document.getElementById('tableCircle');
-        document.querySelectorAll('.player').forEach(el => el.remove());
+function renderGifts(catId) {
+  const grid = document.getElementById('giftsGrid');
+  grid.innerHTML = '';
+  GIFT_DATA.filter(g => g.cat === catId).forEach(g => {
+    const div = document.createElement('div');
+    div.className = 'gift-item' + (g.vip ? ' vip' : '');
+    div.innerHTML = (g.vip ? '<span class="vip-tag">VIP</span>' : '') + '<div class="g-ico">' + g.icon + '</div><div class="g-name">' + g.name + '</div><div class="g-price">' + g.price + ' ❤️</div>';
+    div.onclick = () => { if (selectedTarget) { socket.emit('send_gift', { toId: selectedTarget.id, gift: g }); closeModal('giftsModal'); } };
+    grid.appendChild(div);
+  });
+}
+renderGifts('hat');
 
-        const me = state.players.find(p => p.tgId === user.tgId);
-        if (me) {
-            document.getElementById('myHearts').innerText = '❤️ ' + me.hearts;
-            document.getElementById('myKisses').innerText = '💋 ' + me.kisses;
-        }
-
-        const radius = 132;
-        const center = 132;
-        state.players.forEach((p, i) => {
-            const angle = (i / state.players.length) * (2 * Math.PI) - Math.PI / 2;
-            const x = center + Math.cos(angle) * radius;
-            const y = center + Math.sin(angle) * radius;
-
-            const isTurn = state.turnPlayer && state.turnPlayer.tgId === p.tgId;
-            const avatarUrl = p.avatar || ('https://api.dicebear' + '.com/7.x/avataaars/svg?seed=' + p.tgId);
-
-
-            const div = document.createElement('div');
-            div.className = 'player' + (isTurn ? ' active' : '');
-            div.style.left = x + 'px';
-            div.style.top = y + 'px';
-            div.innerHTML = `<img src="${avatarUrl}"><div class="player-name">${p.name}</div>`;
-            
-            div.onclick = () => {
-                if (p.tgId !== user.tgId) {
-                    selectedTargetId = p.tgId;
-                    document.getElementById('giftTargetName').innerText = p.name + ' uchun sovg‘a';
-                    document.getElementById('giftModal').style.display = 'flex';
-                }
-            };
-            circle.appendChild(div);
-        });
-
-        const statusText = document.getElementById('statusText');
-        const actionBtns = document.getElementById('actionButtons');
-        actionBtns.innerHTML = '';
-
-        if (state.players.length < 2) {
-            statusText.innerText = 'Stolda kamida 2 kishi bo‘lishi kerak...';
-            return;
-        }
-
-        if (state.currentPair) {
-            const { spinnerId, targetId, spinnerName, targetName } = state.currentPair;
-            statusText.innerText = `${spinnerName} va ${targetName} o‘pishadimi? (10s)`;
-            if (user.tgId === spinnerId || user.tgId === targetId) {
-                actionBtns.innerHTML = `
-                    <button onclick="vote(true)">💋 O‘pish</button>
-                    <button class="no" onclick="vote(false)">❌ Rad etish</button>
-                `;
-            }
-        } else if (state.turnPlayer && !state.isSpinning) {
-            if (state.turnPlayer.tgId === user.tgId) {
-                statusText.innerText = 'Sizning navbatingiz!';
-                actionBtns.innerHTML = `<button onclick="spin()">🍾 Shishani aylantirish</button>`;
-            } else {
-                statusText.innerText = 'Navbat: ' + state.turnPlayer.name;
-            }
-        } else if (state.isSpinning) {
-            statusText.innerText = 'Shisha aylanmoqda...';
-        }
-    });
-
-    socket.on('bottleSpinning', ({ angle }) => {
-        document.getElementById('bottle').style.transform = `rotate(${angle}deg)`;
-    });
-
-    socket.on('kissSuccess', ({ p1, p2 }) => {
-        addChat(`<span class="msg-sys">💋 ${p1} va ${p2} o‘pishishdi! (+1 💋)</span>`);
-        const overlay = document.getElementById('kissOverlay');
-        document.getElementById('kissNames').innerText = `${p1} ❤️ ${p2}`;
-        overlay.style.display = 'flex';
-        setTimeout(() => { overlay.style.display = 'none'; }, 2500);
-    });
-
-    socket.on('giftAnimation', ({ from, to, giftType }) => {
-        addChat(`<span class="msg-sys">🎁 ${from} ➔ ${to}: ${giftType}</span>`);
-    });
-
-    socket.on('sysMsg', (msg) => {
-        addChat(`<span class="msg-sys">${msg}</span>`);
-    });
-
-    socket.on('newMessage', ({ name, text }) => {
-        addChat(`<b>${name}:</b> ${text}`);
-    });
-
-    socket.on('bonusResult', ({ msg }) => { alert(msg); });
-
-    socket.on('topList', (list) => {
-        const box = document.getElementById('topListContainer');
-        box.innerHTML = list.map((u, idx) =>
-            `<div class="top-row"><span>${idx + 1}. ${u.name}</span><span>💋 ${u.kisses}</span></div>`
-        ).join('') || 'Hozircha ma’lumot yo‘q';
-        document.getElementById('topModal').style.display = 'flex';
-    });
-
-    function spin() { socket.emit('spinBottle'); }
-    function vote(val) {
-        socket.emit('voteKiss', val);
-        document.getElementById('actionButtons').innerHTML = '<i>Javob qabul qilindi...</i>';
+function renderTable(table) {
+  const container = document.getElementById('woodTable');
+  container.querySelectorAll('.seat').forEach(el => el.remove());
+  document.getElementById('tableNum').textContent = table.id;
+  document.getElementById('playerCount').textContent = table.seats.filter(Boolean).length;
+  const radius = 130, center = 153;
+  table.seats.forEach((p, i) => {
+    const angle = (i * 30 - 90) * (Math.PI / 180);
+    const seat = document.createElement('div');
+    seat.style.left = (center + radius * Math.cos(angle) - 30) + 'px';
+    seat.style.top = (center + radius * Math.sin(angle) - 33) + 'px';
+    if (!p) { seat.className = 'seat empty'; }
+    else {
+      seat.className = 'seat' + (p.vip ? ' vip-seat' : '');
+      seat.innerHTML = (p.hatGift ? '<div class="hat-badge">' + p.hatGift.icon + '</div>' : '') + '<img class="avatar" src="' + p.avatar + '" /><div class="kiss-badge">' + (p.kisses || 0) + '</div>' + (p.cornerGift ? '<div class="corner-badge">' + p.cornerGift.icon + '</div>' : '') + '<div class="seat-name">' + p.name + (p.vip ? ' 👑' : '') + ', ' + p.age + '</div>';
+      seat.onclick = () => { selectedTarget = p; socket.emit('get_profile', p.id); };
     }
-    function sendGift(giftType, cost) {
-        if (selectedTargetId) {
-            socket.emit('sendGift', { toTgId: selectedTargetId, giftType, cost });
-            closeModals();
-        }
-    }
-    function openTop() { socket.emit('getTop'); }
-    function closeModals() {
-        document.getElementById('giftModal').style.display = 'none';
-        document.getElementById('topModal').style.display = 'none';
-    }
-    function sendMsg() {
-        const input = document.getElementById('msgInput');
-        if (input.value.trim()) {
-            socket.emit('chatMessage', input.value);
-            input.value = '';
-        }
-    }
-    function addChat(html) {
-        const box = document.getElementById('messages');
-        box.innerHTML += `<div>${html}</div>`;
-        box.scrollTop = box.scrollHeight;
-    }
+    container.appendChild(seat);
+  });
+}
+
+socket.emit('join_game', meInit);
+socket.on('init_state', ({ me, table, chat }) => { myData = me; document.getElementById('myHearts').textContent = me.hearts; renderTable(table); chat.forEach(appendChat); });
+socket.on('table_update', renderTable);
+socket.on('balance_update', h => { document.getElementById('myHearts').textContent = h; });
+socket.on('me_update', me => { myData = me; document.getElementById('myHearts').textContent = me.hearts; });
+function requestSpin() { socket.emit('spin_bottle'); }
+socket.on('bottle_spinning', ({ angle }) => { currentRotation += angle; document.getElementById('bottle').style.transform = 'rotate(' + currentRotation + 'deg)'; });
+socket.on('pair_selected', pair => {
+  document.getElementById('pairImg1').src = pair.p1.avatar; document.getElementById('pairName1').textContent = pair.p1.name;
+  document.getElementById('pairImg2').src = pair.p2.avatar; document.getElementById('pairName2').textContent = pair.p2.name;
+  const isMy = myData && (pair.p1.id === myData.id || pair.p2.id === myData.id);
+  document.getElementById('kissBtns').style.display = isMy ? 'flex' : 'none';
+  document.getElementById('kissOverlay').style.display = 'flex';
+});
+function sendKiss(c) { socket.emit('kiss_action', c); document.getElementById('kissBtns').style.display = 'none'; }
+socket.on('kiss_success', ({ msg, table }) => { document.getElementById('kissOverlay').style.display = 'none'; appendChat(msg); renderTable(table); });
+socket.on('pair_closed', d => { document.getElementById('kissOverlay').style.display = 'none'; if (d && d.msg) appendChat(d.msg); });
+function sendChat() { const inp = document.getElementById('chatInput'); if (inp.value.trim()) { socket.emit('send_chat', inp.value); inp.value = ''; } }
+socket.on('new_chat', appendChat);
+socket.on('gift_sent', ({ msg, table }) => { appendChat(msg); renderTable(table); });
+
+function appendChat(msg) {
+  const list = document.getElementById('chatList'), row = document.createElement('div');
+  if (msg.type === 'gift') {
+    row.className = 'msg-row msg-gift';
+    row.innerHTML = '<div style="display:flex;align-items:center;gap:6px;"><img src="' + msg.from.avatar + '" /><span><b>' + msg.from.name + '</b> → <b>' + msg.to.name + '</b>: ' + msg.gift.icon + ' ' + msg.gift.name + '</span></div><button class="reply-gift-btn" onclick="quickReplyGift(\'' + msg.from.id + '\',\'' + msg.from.name + '\')">🎁 Javob</button>';
+  } else if (msg.type === 'chat') {
+    row.className = 'msg-row';
+    row.innerHTML = '<img src="' + msg.user.avatar + '" /><span><b style="color:#ffd166;">' + msg.user.name + ':</b> ' + msg.text + '</span>';
+  } else {
+    row.className = 'msg-row';
+    row.innerHTML = '<span style="color:#ffb703;">' + msg.text + '</span>';
+  }
+  list.appendChild(row); list.scrollTop = list.scrollHeight;
+}
+function quickReplyGift(id, name) { selectedTarget = { id, name }; document.getElementById('giftTargetName').textContent = name; openModal('giftsModal'); }
+
+socket.on('profile_data', u => {
+  selectedTarget = u;
+  document.getElementById('profAvatar').src = u.avatar;
+  document.getElementById('profName').textContent = u.name + (u.vip ? ' 👑' : '') + ', ' + u.age;
+  document.getElementById('profMeta').textContent = '📍 ' + u.city + ' • ' + u.zodiac;
+  document.getElementById('profStats').textContent = '💋 ' + u.kisses + ' • 🎁 ' + u.giftsReceived + ' • 🎧 ' + u.djPlays;
+  document.getElementById('admirerName').textContent = u.topAdmirer ? u.topAdmirer.name : "Hozircha yo'q";
+  document.getElementById('admirerSpent').textContent = u.topAdmirer ? (u.topAdmirer.spent + ' ❤️') : '0 ❤️';
+  openModal('profileModal');
+});
+function openGiftsForCurrent() { if (selectedTarget) { closeModal('profileModal'); document.getElementById('giftTargetName').textContent = selectedTarget.name; openModal('giftsModal'); } }
+
+    function playCustomDj() { const m = document.getElementById('ytUrlInput').value.match(/(?:youtu\.be\/|v=)([^&?/]+)/); if (!m) return alert("To'g'ri YouTube link kiriting!"); socket.emit('play_dj', { videoId: m[1], title: 'Maxsus Klip' }); closeModal('djModal'); }
+function playPresetDj(videoId, title) { socket.emit('play_dj', { videoId, title }); closeModal('djModal'); }
+socket.on('dj_update', ({ track, msg }) => {
+  appendChat(msg);
+  document.getElementById('djMini').style.display = 'block';
+  document.getElementById('djTitle').textContent = '🎧 ' + track.djName + ': ' + track.title;
+  document.getElementById('ytFrame').src = 'https://www.youtube' + '.com/embed/' + track.videoId + '?autoplay=1&controls=0';
+});
+function buyHearts(amt) { socket.emit('buy_hearts', amt); closeModal('shopModal'); }
+function buyVip() { socket.emit('buy_vip'); closeModal('shopModal'); }
+function watchAd() { alert("Reklama ko'rildi! +15 ❤️"); socket.emit('buy_hearts', 15); closeModal('shopModal'); }
+function spinWheel() { alert("🎡 Omad g'ildiragi: +10 ❤️!"); socket.emit('buy_hearts', 10); }
+function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 </script>
 </body>
 </html>
