@@ -1,190 +1,149 @@
+const tg = window.Telegram.WebApp;
+tg.expand();
+
 const socket = io();
+let myId = null;
+let selectedGiftTarget = null;
 
-let me = null;
-let players = [];
-
-const $ = id => document.getElementById(id);
-
-const giftList = [
-  "🌹","💐","🎁","👑","🧸",
-  "🍫","🍓","🍌","☕","💎",
-  "🎈","🦋","🐻","🍰","❤️",
-  "🍼","🌟","🎀","💍","🎵"
-];
-
-$("joinBtn").onclick = () => {
-  const name = $("name").value.trim();
-
-  if (!name) {
-    alert("Avval nik yozing.");
-    return;
-  }
-
-  socket.emit("join", name);
-  $("joinBox").classList.add("hidden");
-};
-
-$("spinBtn").onclick = () => {
-  socket.emit("spin");
-};
-
-$("sendBtn").onclick = () => {
-  const value = $("chatInput").value.trim();
-
-  if (!value) return;
-
-  socket.emit("chat", value);
-  $("chatInput").value = "";
-};
-
-$("chatInput").addEventListener("keydown", e => {
-  if (e.key === "Enter") {
-    $("sendBtn").click();
-  }
-});
-
-$("songBtn").onclick = () => {
-  socket.emit("playSong", $("songInput").value);
-  $("songInput").value = "";
-};
-
-$("profileBtn").onclick = () => {
-  const p = players.find(x => x.id === me);
-
-  if (!p) {
-    alert("Avval stolga kiring.");
-    return;
-  }
-
-  $("panel").textContent =
-    `${p.name}
-💋 O‘pichlar: ${p.kisses}
-🎧 Musiqa: ${p.musicPoints}
-🍼 Qizil suska olingan: ${p.pacifierReceived}
-🍼 Qizil suska yuborilgan: ${p.pacifierSent}
-Uxajivat: ${p.uxajivat}
-Sovg‘alar: ${p.gifts.map(g => g.icon).join(" ") || "Hozircha yo‘q"}`;
-
-  $("panel").classList.remove("hidden");
-};
-
-$("rankingBtn").onclick = () => {
-  const fields = [
-    ["🎧 Musiqa", "musicPoints"],
-    ["💋 O‘pich", "kisses"],
-    ["🍼 Suska olingan", "pacifierReceived"],
-    ["🍼 Suska yuborilgan", "pacifierSent"],
-    ["Uxajivat", "uxajivat"]
-  ];
-
-  $("panel").textContent = fields.map(([label, key]) =>
-    label + "\n" +
-    players.slice()
-      .sort((a, b) => b[key] - a[key])
-      .slice(0, 10)
-      .map((p, i) => `${i + 1}. ${p.name} — ${p[key]}`)
-      .join("\n")
-  ).join("\n\n");
-
-  $("panel").classList.remove("hidden");
-};
-
-socket.on("state", data => {
-  players = data.players;
-
-  if (players.some(p => p.id === socket.id)) {
-    me = socket.id;
-  }
-
-  $("online").textContent = `${players.length}/10`;
-
-  $("spinResult").textContent =
-    data.bottleResult || "O‘yinchilarni kutyapmiz";
-
-  $("songTitle").textContent =
-    data.song.title + (data.song.by ? ` — ${data.song.by}` : "");
-
-  $("messages").innerHTML = data.messages
-    .map(m =>
-      `<div class="msg"><b>${escapeHtml(m.name)}:</b> ${escapeHtml(m.message)}</div>`
-    )
-    .join("");
-
-  drawSeats();
-});
-
-socket.on("notice", msg => {
-  alert(msg);
-});
-
-socket.on("giftAnimation", () => {});
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
+function startGame(gender) {
+    document.getElementById('gender-modal').classList.add('hidden');
+    const user = tg.initDataUnsafe?.user;
+    
+    socket.emit('join_game', {
+        tgId: user?.id || Math.random().toString(36).substr(2, 9),
+        name: user?.first_name || 'Ўйинчи_' + Math.floor(Math.random() * 100),
+        photo: user?.photo_url || 'https://flaticon.com',
+        gender: gender
+    });
 }
 
-function drawSeats() {
-  const box = $("seats");
-  box.innerHTML = "";
+socket.on('connect', () => {
+    myId = socket.id;
+});
 
-  const n = Math.max(players.length, 1);
+socket.on('table_update', ({ players, turnPlayerId }) => {
+    const table = document.getElementById('table-circle');
+    document.querySelectorAll('.player-seat').forEach(el => el.remove());
 
-  players.forEach((p, i) => {
-    const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+    const radius = 135;
+    const center = 135;
 
-    const x = 50 + 43 * Math.cos(angle);
-    const y = 50 + 43 * Math.sin(angle);
-
-    const el = document.createElement("div");
-    el.className = "seat";
-    el.style.left = x + "%";
-    el.style.top = y + "%";
-
-    const gifts = p.gifts.slice(-3)
-      .map(g => g.icon)
-      .join("");
-
-    el.innerHTML =
-      `<div class="avatar">❤️</div>
-       <div>${escapeHtml(p.name)}</div>
-       <div>${gifts}</div>`;
-
-    if (p.id !== me) {
-      const gift = document.createElement("button");
-      gift.textContent = "Sovg‘a";
-
-      gift.onclick = () => {
-        const chosen = prompt(
-          "Sovg‘a belgisi: " + giftList.join(" "),
-          "🌹"
-        );
-
-        if (chosen) {
-          socket.emit("sendGift", {
-            toId: p.id,
-            gift: chosen.trim()
-          });
+    players.forEach((p, idx) => {
+        if (p.id === socket.id) {
+            document.getElementById('my-kisses').innerText = p.kisses;
+            document.getElementById('my-hearts').innerText = p.hearts;
         }
-      };
 
-      el.appendChild(gift);
+        const angle = (idx / players.length) * 2 * Math.PI - Math.PI / 2;
+        const x = center + radius * Math.cos(angle);
+        const y = center + radius * Math.sin(angle);
 
-      const care = document.createElement("button");
-      care.textContent = "Uxajivat";
+        const seat = document.createElement('div');
+        seat.className = `player-seat ${p.gender} ${p.id === turnPlayerId ? 'active-turn' : ''}`;
+        seat.style.left = `${x}px`;
+        seat.style.top = `${y}px`;
+        seat.innerHTML = `<img src="${p.photo}"><div class="player-name">${p.name}</div>`;
+        
+        if (p.id !== socket.id) {
+            seat.onclick = () => openGiftModal(p);
+        }
+        table.appendChild(seat);
+    });
 
-      care.onclick = () => {
-        socket.emit("uxajivat", p.id);
-      };
+    const spinBtn = document.getElementById('spin-btn');
+    const turnInfo = document.getElementById('turn-info');
+    const turnPlayer = players.find(p => p.id === turnPlayerId);
 
-      el.appendChild(care);
+    if (players.length < 2) {
+        spinBtn.disabled = true;
+        turnInfo.innerText = "Камида 2 киши бўлиши кутилмоқда...";
+    } else if (turnPlayerId === socket.id) {
+        spinBtn.disabled = false;
+        turnInfo.innerText = "Сизнинг навбатингиз! Шишани айлантиринг";
+    } else {
+        spinBtn.disabled = true;
+        turnInfo.innerText = `Навбат: ${turnPlayer ? turnPlayer.name : '...'}`;
     }
+});
 
-    box.appendChild(el);
-  });
+function spinBottle() {
+    document.getElementById('spin-btn').disabled = true;
+    socket.emit('spin_bottle');
 }
+
+socket.on('bottle_spun', ({ angle, spinner, target }) => {
+    const bottle = document.getElementById('bottle');
+    bottle.style.transform = `rotate(${angle}deg)`;
+    document.getElementById('turn-info').innerText = `${spinner.name} шишани айлантирмоқда...`;
+});
+
+socket.on('ask_kiss', ({ spinner, target }) => {
+    document.getElementById('kiss-p1-img').src = spinner.photo;
+    document.getElementById('kiss-p2-img').src = target.photo;
+    document.getElementById('kiss-names').innerText = `${spinner.name} ❤️ ${target.name}`;
+    
+    const isParticipant = (socket.id === spinner.id || socket.id === target.id);
+    document.getElementById('kiss-actions').classList.toggle('hidden', !isParticipant);
+    document.getElementById('kiss-wait-msg').classList.toggle('hidden', isParticipant);
+    document.getElementById('kiss-modal').classList.remove('hidden');
+});
+
+function sendKissDecision(accept) {
+    document.getElementById('kiss-actions').classList.add('hidden');
+    document.getElementById('kiss-wait-msg').classList.remove('hidden');
+    socket.emit('kiss_decision', accept);
+}
+
+socket.on('kiss_result', ({ success, p1, p2 }) => {
+    document.getElementById('kiss-modal').classList.add('hidden');
+    addChatMsg({
+        system: true,
+        text: success ? `💋 ${p1.name} ва ${p2.name} ўпишди!` : `💔 ${p1.name} ва ${p2.name} ўпишишдан бош тортди.`
+    });
+});
+
+function sendChat() {
+    const input = document.getElementById('chat-input');
+    if (input.value.trim()) {
+        socket.emit('send_chat', input.value);
+        input.value = '';
+    }
+}
+
+socket.on('chat_message', (data) => addChatMsg(data));
+
+function addChatMsg({ sender, text, system, gift }) {
+    const box = document.getElementById('chat-box');
+    const div = document.createElement('div');
+    if (system) {
+        div.className = 'msg-sys';
+        div.innerText = text;
+    } else if (gift) {
+        div.className = 'msg-gift';
+        div.innerText = text;
+    } else {
+        div.innerHTML = `<b>${sender}:</b> ${text}`;
+    }
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+}
+
+function openGiftModal(player) {
+    selectedGiftTarget = player;
+    document.getElementById('gift-target-name').innerText = player.name;
+    document.getElementById('gift-modal').classList.remove('hidden');
+}
+
+function closeGiftModal() {
+    document.getElementById('gift-modal').classList.add('hidden');
+}
+
+function sendGift(giftName, cost, emoji) {
+    if (!selectedGiftTarget) return;
+    socket.emit('send_gift', { targetId: selectedGiftTarget.id, giftName, cost, emoji });
+    closeGiftModal();
+}
+
+socket.on('gift_received', ({ from, to, giftName, emoji }) => {
+    addChatMsg({ gift: true, text: `${emoji} ${from} → ${to} га «${giftName}» совға қилди!` });
+});
