@@ -7,135 +7,142 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="/socket.io/socket.io.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     body {
-      background: radial-gradient(circle at center, #388e3c, #1b5e20);
-      color: #fff;
       height: 100vh;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
       user-select: none;
+      background: #d89b56;
     }
 
-    /* Yuqori boshqaruv paneli */
+    /* To'liq ekranli gorizontal yog'och stol maydoni */
+    .full-wood-board {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(139, 69, 19, 0.08) 0px,
+          rgba(139, 69, 19, 0.08) 2px,
+          transparent 2px,
+          transparent 28px
+        ),
+        radial-gradient(circle at 50% 45%, #e8ae68 0%, #cf8a40 65%, #b56e28 100%);
+      box-shadow: inset 0 0 40px rgba(90, 40, 5, 0.45);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Qor uchqunlari / dekor */
+    .snow-dots {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(#fff 1.5px, transparent 1.5px), radial-gradient(rgba(255,255,255,0.7) 1px, transparent 1px);
+      background-size: 70px 70px, 45px 45px;
+      background-position: 0 0, 25px 30px;
+      pointer-events: none;
+      opacity: 0.65;
+    }
+
+    /* Yuqori HUD panel */
     .top-hud {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 10px;
-      background: rgba(0, 0, 0, 0.35);
+      padding: 10px 8px 4px 8px;
       z-index: 20;
     }
     .hearts-box {
       display: flex;
       align-items: center;
-      gap: 5px;
-      font-weight: bold;
-      font-size: 18px;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+      gap: 4px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.5);
     }
-    .hud-icons {
+    .hud-center {
       display: flex;
-      gap: 6px;
+      align-items: flex-start;
+      gap: 5px;
     }
-    .hud-btn {
+    .hud-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .hud-circle {
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      background: linear-gradient(to bottom, #ffb74d, #f57c00);
-      border: 2px solid #ffe0b2;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-weight: bold;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.4);
-    }
-    .table-info {
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      background: linear-gradient(to bottom, #f5b971, #d9822b);
+      border: 2px solid #fff3e0;
+      color: #fff;
       font-size: 12px;
       font-weight: bold;
-      text-align: right;
-    }
-
-    /* Yog'och stol */
-    .board-wrapper {
-      position: relative;
-      flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
     }
-    .wood-table {
+    .hud-sub {
+      background: #fff;
+      color: #8d5524;
+      font-size: 9px;
+      font-weight: bold;
+      padding: 0 5px;
+      border-radius: 6px;
+      margin-top: -4px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+    .table-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #fff;
+      font-size: 11px;
+      font-weight: bold;
+      text-align: right;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    }
+
+    /* Stol markazi va o'yinchilar joylashuvi */
+    .arena {
       position: relative;
-      width: 345px;
-      height: 345px;
-      border-radius: 50%;
-      background: repeating-radial-gradient(
-        circle at 50% 50%,
-        #e6a15c 0px,
-        #d98a3c 12px,
-        #c87528 24px
-      );
-      border: 8px solid #a0522d;
-      box-shadow:
-        inset 0 0 35px rgba(80, 35, 0, 0.7),
-        0 10px 25px rgba(0, 0, 0, 0.6);
-    }
-    .inner-ring {
-      position: absolute;
-      top: 42px;
-      left: 42px;
-      right: 42px;
-      bottom: 42px;
-      border-radius: 50%;
-      border: 3px solid rgba(110, 50, 10, 0.45);
-      pointer-events: none;
+      flex: 1;
+      width: 100%;
     }
 
-    /* Burchak barglari */
-    .leaf {
-      position: absolute;
-      font-size: 38px;
-      z-index: 5;
-      pointer-events: none;
-      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.5));
-    }
-    .leaf.tl { top: -5px; left: -5px; transform: rotate(135deg); }
-    .leaf.tr { top: -5px; right: -5px; transform: rotate(-135deg); }
-    .leaf.bl { bottom: -5px; left: -5px; transform: rotate(45deg); }
-    .leaf.br { bottom: -5px; right: -5px; transform: rotate(-45deg); }
-
-    /* O'yinchi kartochkasi (Kvadrat profil) */
+    /* O'yinchi kvadrat kartochkasi */
     .seat {
       position: absolute;
-      width: 58px;
-      height: 58px;
-      margin: -29px;
+      width: 64px;
+      height: 64px;
+      margin: -32px;
       cursor: pointer;
-      transition: transform 0.2s;
       z-index: 10;
     }
-    .seat:active { transform: scale(0.95); }
     .seat .avatar-frame {
-      width: 54px;
-      height: 54px;
+      width: 60px;
+      height: 60px;
       border-radius: 10px;
-      border: 2.5px solid #fff;
+      border: 2px solid rgba(255,255,255,0.85);
       overflow: hidden;
-      background: #333;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.6);
+      background: #222;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.45);
     }
     .seat.active .avatar-frame {
-      border-color: #ffeb3b;
-      box-shadow: 0 0 15px #ffeb3b, 0 0 5px #fff;
+      border: 2.5px solid #ffeb3b;
+      box-shadow: 0 0 16px #ffeb3b;
     }
     .seat.target .avatar-frame {
-      border-color: #ff1744;
+      border: 2.5px solid #ff1744;
       box-shadow: 0 0 18px #ff1744;
     }
     .seat img {
@@ -143,287 +150,369 @@
       height: 100%;
       object-fit: cover;
     }
-    /* Qizil o'pishlar soni */
     .seat .kisses {
       position: absolute;
-      top: -6px;
-      right: -2px;
-      background: linear-gradient(to bottom, #ff5252, #d50000);
+      top: -5px;
+      right: 0;
+      background: #e53935;
       color: #fff;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: bold;
-      padding: 1px 6px;
-      border-radius: 10px;
-      border: 1.5px solid #fff;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+      padding: 1px 5px;
+      border-radius: 8px;
+      border: 1px solid #fff;
     }
-    /* Oxirgi sovg'a belgisi */
     .seat .gift-badge {
       position: absolute;
       bottom: 8px;
       right: -6px;
-      font-size: 18px;
-      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.7));
+      font-size: 20px;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6));
     }
-    /* Ism va yosh */
     .seat .name {
       position: absolute;
-      bottom: -8px;
-      left: -4px;
-      right: -4px;
-      background: rgba(0, 0, 0, 0.78);
+      bottom: -10px;
+      left: -6px;
+      right: -6px;
       color: #fff;
-      font-size: 9.5px;
-      font-weight: 600;
+      font-size: 10px;
+      font-weight: 700;
       text-align: center;
-      padding: 1px 3px;
-      border-radius: 5px;
+      text-shadow: 0 1px 3px #000, 0 0 4px #000;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* Markaziy yashil shisha butilka */
+    /* Realistik yorliqli shisha butilka */
     #bottle {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 34px;
-      height: 115px;
-      margin-left: -17px;
-      margin-top: -57px;
+      width: 32px;
+      height: 118px;
+      margin-left: -16px;
+      margin-top: -59px;
       transform-origin: center center;
       z-index: 8;
-      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.6));
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.5));
     }
-    /* Butilka tanasi */
-    .bottle-body {
-      position: absolute;
-      bottom: 0;
-      width: 34px;
-      height: 75px;
-      background: linear-gradient(90deg, #1b5e20, #4caf50 35%, #a5d6a7 50%, #2e7d32 85%);
-      border-radius: 8px 8px 5px 5px;
-      border: 1px solid #1b5e20;
-    }
-    /* Butilka bo'yni */
-    .bottle-neck {
-      position: absolute;
-      top: 6px;
-      left: 10px;
-      width: 14px;
-      height: 38px;
-      background: linear-gradient(90deg, #1b5e20, #66bb6a 45%, #2e7d32);
-      border-radius: 4px 4px 0 0;
-    }
-    /* Butilka qopqog'i */
     .bottle-cap {
       position: absolute;
       top: 0;
-      left: 9px;
-      width: 16px;
+      left: 10px;
+      width: 12px;
       height: 7px;
-      background: #e0e0e0;
+      background: #d32f2f;
       border-radius: 2px;
     }
-
-    /* Markaziy status matni */
-    #center-status {
+    .bottle-neck {
       position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      text-align: center;
-      font-size: 15px;
-      font-weight: bold;
+      top: 7px;
+      left: 10px;
+      width: 12px;
+      height: 36px;
+      background: linear-gradient(90deg, #2e7d32, #81c784 45%, #1b5e20);
+      border-radius: 3px 3px 0 0;
+    }
+    .bottle-body {
+      position: absolute;
+      bottom: 0;
+      width: 32px;
+      height: 76px;
+      background: linear-gradient(90deg, #1b5e20, #66bb6a 40%, #a5d6a7 52%, #2e7d32 88%);
+      border-radius: 10px 10px 6px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bottle-label {
+      width: 100%;
+      height: 26px;
+      background: #d32f2f;
+      border-top: 1.5px solid #fff;
+      border-bottom: 1.5px solid #fff;
       color: #fff;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.9), 0 0 3px #000;
-      z-index: 12;
-      pointer-events: none;
-      width: 150px;
+      font-size: 7px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.5px;
     }
 
-    /* Tugmalar */
+    #center-status {
+      position: absolute;
+      top: 66%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.45);
+      padding: 3px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      z-index: 12;
+      white-space: nowrap;
+    }
+
     .controls {
       position: absolute;
-      bottom: 10px;
+      bottom: 12px;
       left: 0;
       right: 0;
       text-align: center;
       z-index: 15;
     }
     button {
-      padding: 9px 22px;
+      padding: 8px 20px;
       border: 2px solid #fff;
-      border-radius: 22px;
-      font-size: 14px;
+      border-radius: 20px;
+      font-size: 13px;
       font-weight: bold;
       cursor: pointer;
-      margin: 0 5px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      margin: 0 4px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.4);
     }
     .btn-spin { background: linear-gradient(to bottom, #ff4081, #c51162); color: #fff; }
     .btn-kiss { background: linear-gradient(to bottom, #ff1744, #b71c1c); color: #fff; }
     .btn-pass { background: linear-gradient(to bottom, #757575, #424242); color: #fff; }
 
-    /* Pastki chat (skrinshotdagidek) */
-    .chat-box {
-      background: linear-gradient(to bottom, rgba(78, 42, 16, 0.92), rgba(45, 22, 6, 0.98));
-      border-top: 2px solid #a0522d;
-      padding: 6px 8px;
-      height: 135px;
+    /* Pastki oq-kulrang chat va media panel (skrinshotdagidek) */
+    .bottom-panel {
+      background: #eef1f5;
+      border-top: 3px solid #d0e4f5;
+      height: 185px;
       display: flex;
       flex-direction: column;
-      z-index: 20;
+      justify-content: space-between;
+      padding: 6px;
+      z-index: 25;
+    }
+    .chat-media-split {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+      overflow: hidden;
+      margin-bottom: 6px;
     }
     #messages {
-      flex: 1;
+      flex: 1.15;
       overflow-y: auto;
-      font-size: 12.5px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
-      margin-bottom: 5px;
+      gap: 4px;
     }
-    .msg-row {
+    .msg-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      background: #fff;
+      padding: 5px 7px;
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      font-size: 11.5px;
+      color: #222;
+    }
+    .msg-card img {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+    .msg-sender {
+      color: #d32f2f;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    /* O'ng tomondagi musiqa/DJ pleyer kartochkasi */
+    .dj-box {
+      flex: 0.85;
+      background: #fff;
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .dj-top {
       display: flex;
       align-items: center;
       gap: 6px;
-      background: rgba(0, 0, 0, 0.25);
-      padding: 2px 6px;
-      border-radius: 6px;
     }
-    .msg-row img {
-      width: 20px;
-      height: 20px;
-      border-radius: 4px;
+    .dj-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid #90a4ae;
       object-fit: cover;
     }
-    .msg-name { color: #ffcc80; font-weight: bold; }
-    .chat-input { display: flex; gap: 6px; }
-    .chat-input input {
+    .dj-screen {
       flex: 1;
-      padding: 7px 12px;
-      border-radius: 18px;
-      border: 1px solid #8d6e63;
-      background: rgba(255, 255, 255, 0.15);
-      color: #fff;
+      height: 42px;
+      background: #111;
+      border-radius: 6px;
+      color: #4caf50;
+      font-size: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2px;
+    }
+    .dj-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: #546e7a;
+    }
+    .dj-slider {
+      flex: 1;
+      height: 3px;
+      background: #cfd8dc;
+      border-radius: 2px;
+    }
+
+    /* Eng pastki xabar yozish qatori */
+    .chat-input-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      padding: 4px 8px;
+      border-radius: 22px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .chat-input-bar input {
+      flex: 1;
+      border: none;
       outline: none;
       font-size: 13px;
+      color: #333;
+      background: transparent;
     }
-    .chat-input input::placeholder { color: #d7ccc8; }
-    .send-btn {
-      width: 36px;
-      height: 36px;
+    .icon-btn {
+      background: none;
+      border: none;
+      box-shadow: none;
+      padding: 2px 4px;
+      font-size: 18px;
+      color: #78909c;
+      margin: 0;
+    }
+    .send-circle {
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
-      background: linear-gradient(to bottom, #ffb74d, #f57c00);
-      border: 1.5px solid #fff;
+      background: #ffb74d;
+      border: none;
       color: #fff;
       padding: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      font-size: 14px;
+      box-shadow: none;
     }
 
-    /* Sovg'alar modal oynasi */
     #gift-modal {
       display: none;
       position: fixed;
-      bottom: 145px;
+      top: 40%;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translate(-50%, -50%);
       background: rgba(30, 15, 5, 0.95);
       border: 2px solid #ffb74d;
       border-radius: 14px;
-      padding: 10px;
-      z-index: 50;
+      padding: 12px;
+      z-index: 60;
       text-align: center;
       width: 280px;
+      color: #fff;
     }
-    .gift-list {
-      display: flex;
-      justify-content: space-around;
-      margin-top: 8px;
-    }
-    .gift-item {
-      background: rgba(255,255,255,0.1);
-      padding: 6px 10px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 22px;
-    }
+    .gift-list { display: flex; justify-content: space-around; margin-top: 8px; }
+    .gift-item { background: rgba(255,255,255,0.12); padding: 6px 10px; border-radius: 10px; cursor: pointer; font-size: 22px; }
     .gift-item span { display: block; font-size: 10px; color: #ffd54f; }
-
     #kiss-anim {
-      position: fixed;
-      top: 42%;
-      left: 50%;
-      transform: translate(-50%, -50%) scale(0);
-      font-size: 75px;
-      transition: transform 0.4s ease;
-      pointer-events: none;
-      z-index: 100;
+      position: fixed; top: 38%; left: 50%; transform: translate(-50%, -50%) scale(0);
+      font-size: 75px; transition: transform 0.4s ease; pointer-events: none; z-index: 100;
     }
   </style>
 </head>
 <body>
 
-  <!-- Yuqori panel -->
-  <div class="top-hud">
-    <div class="hearts-box">❤️ <span id="hearts-count">10</span></div>
-    <div class="hud-icons">
-      <div class="hud-btn">🎟️</div>
-      <div class="hud-btn">🎡</div>
-      <div class="hud-btn">#1</div>
-      <div class="hud-btn">☰</div>
-    </div>
-    <div class="table-info">
-      <div>Стол<br><span id="table-num">1727</span></div>
-      <div class="hud-btn" id="players-count">1</div>
-    </div>
-  </div>
+  <div class="full-wood-board">
+    <div class="snow-dots"></div>
 
-  <!-- Stol maydoni -->
-  <div class="board-wrapper">
-    <div class="leaf tl">🌿</div>
-    <div class="leaf tr">🌿</div>
-    <div class="leaf bl">🌿</div>
-    <div class="leaf br">🌿</div>
+    <!-- Yuqori panel -->
+    <div class="top-hud">
+      <div class="hearts-box">❤️ <span id="hearts-count">374</span></div>
+      <div class="hud-center">
+        <div class="hud-item"><div class="hud-circle">🎟️</div><span class="hud-sub">6 kun</span></div>
+        <div class="hud-item"><div class="hud-circle">🎡</div></div>
+        <div class="hud-item"><div class="hud-circle">#18</div><span class="hud-sub">1 soat</span></div>
+        <div class="hud-item"><div class="hud-circle">☰</div></div>
+        <div class="hud-item"><div class="hud-circle">⚙️</div></div>
+      </div>
+      <div class="table-right">
+        <div>Stol<br><span id="table-num">7007</span></div>
+        <div class="hud-circle" onclick="location.reload()">🔄</div>
+      </div>
+    </div>
 
-    <div class="wood-table" id="table">
-      <div class="inner-ring"></div>
+    <!-- Stol maydoni -->
+    <div class="arena" id="table">
       <div id="bottle">
         <div class="bottle-cap"></div>
         <div class="bottle-neck"></div>
-        <div class="bottle-body"></div>
+        <div class="bottle-body"><div class="bottle-label">LOVE</div></div>
       </div>
-      <div id="center-status">O‘yinchilar kutilmoqda...</div>
+      <div id="center-status">Keyingi o‘yinchi kutilmoqda...</div>
+      <div class="controls" id="controls"></div>
     </div>
-    <div class="controls" id="controls"></div>
   </div>
 
-  <!-- Sovg'a tanlash oynasi -->
+  <!-- Pastki chat va DJ panel -->
+  <div class="bottom-panel">
+    <div class="chat-media-split">
+      <div id="messages"></div>
+      <div class="dj-box">
+        <div class="dj-top">
+          <img class="dj-avatar" id="dj-pic" src="https://dicebear.com" />
+          <div class="dj-screen">🎵 Musiqa<br>efirda</div>
+        </div>
+        <div class="dj-controls">
+          <span>🔇</span>
+          <div class="dj-slider"></div>
+          <span>⛶</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input-bar">
+      <input type="text" id="chat-text" placeholder="Xabar yozing" onkeypress="if(event.key==='Enter') sendChat()" />
+      <button class="icon-btn">😊</button>
+      <button class="icon-btn">🎤</button>
+      <button class="send-circle" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+
+  <!-- Sovg'a oynasi -->
   <div id="gift-modal">
     <div id="gift-target-name" style="font-size:13px; font-weight:bold;">Sovg‘a yuborish</div>
     <div class="gift-list">
+      <div class="gift-item" onclick="sendGift('💐', 2)">💐<span>2 ❤️</span></div>
       <div class="gift-item" onclick="sendGift('☕', 1)">☕<span>1 ❤️</span></div>
-      <div class="gift-item" onclick="sendGift('🌹', 2)">🌹<span>2 ❤️</span></div>
-      <div class="gift-item" onclick="sendGift('🍸', 3)">🍸<span>3 ❤️</span></div>
+      <div class="gift-item" onclick="sendGift('🧸', 3)">🧸<span>3 ❤️</span></div>
       <div class="gift-item" onclick="sendGift('💍', 5)">💍<span>5 ❤️</span></div>
     </div>
     <button onclick="closeGiftModal()" style="margin-top:8px; padding:4px 12px; font-size:11px; background:#555; color:#fff;">Yopish ✖</button>
   </div>
 
   <div id="kiss-anim">💋</div>
-
-  <!-- Pastki chat -->
-  <div class="chat-box">
-    <div id="messages"></div>
-    <div class="chat-input">
-      <input type="text" id="chat-text" placeholder="Xabar yozing..." />
-      <button class="send-btn" onclick="sendChat()">➤</button>
-    </div>
-  </div>
 
   <script>
     const tg = window.Telegram.WebApp;
@@ -433,7 +522,7 @@
     let mySeat = null;
     let currentTable = null;
     let currentRotation = 0;
-    let hearts = 10;
+    let hearts = 374;
     let selectedGiftSeat = null;
     const seatGifts = {};
 
@@ -441,6 +530,10 @@
       id: Math.floor(Math.random() * 100000),
       first_name: 'O‘yinchi_' + Math.floor(Math.random() * 100)
     };
+
+    if (user.photo_url) {
+      document.getElementById('dj-pic').src = user.photo_url;
+    }
 
     socket.emit('join_game', user);
 
@@ -467,10 +560,7 @@
       document.getElementById('center-status').innerText = 'O‘pishasizmi?';
       const controls = document.getElementById('controls');
       if (mySeat === spinnerSeat || mySeat === targetSeat) {
-        controls.innerHTML = `
-          <button class="btn-kiss" onclick="sendVote('kiss')">💋 O‘pish</button>
-          <button class="btn-pass" onclick="sendVote('pass')">✖ Rad etish</button>
-        `;
+        controls.innerHTML = `<button class="btn-kiss" onclick="sendVote('kiss')">💋 O‘pish</button> <button class="btn-pass" onclick="sendVote('pass')">✖ Rad etish</button>`;
       } else {
         controls.innerHTML = '';
       }
@@ -492,34 +582,28 @@
     socket.on('chat_message', ({ name, text, avatar }) => {
       const box = document.getElementById('messages');
       const pic = avatar || `https://dicebear.com{name}`;
-      box.innerHTML += `
-        <div class="msg-row">
-          <img src="${pic}" />
-          <div><span class="msg-name">${name}:</span> ${text}</div>
-        </div>
-      `;
+      box.innerHTML += `<div class="msg-card"><img src="${pic}" /><div><div class="msg-sender">${name}</div><div>${text}</div></div></div>`;
       box.scrollTop = box.scrollHeight;
     });
 
     function renderTable(table, highlightTarget = null) {
       currentTable = table;
-      const container = document.getElementById('table');
+      const arena = document.getElementById('table');
       document.querySelectorAll('.seat').forEach(el => el.remove());
 
       const totalSeats = table.players.length;
-      const activeCount = table.players.filter(p => p !== null).length;
-      document.getElementById('players-count').innerText = activeCount;
-
-      const radius = 138;
-      const center = 165;
+      const centerX = arena.clientWidth / 2;
+      const centerY = arena.clientHeight / 2;
+      const radiusX = Math.min(centerX - 42, 145);
+      const radiusY = Math.min(centerY - 45, 165);
 
       table.players.forEach((p, idx) => {
         if (!p) return;
 
         const deg = idx * (360 / totalSeats) - 90;
         const rad = (deg * Math.PI) / 180;
-        const x = center + radius * Math.cos(rad);
-        const y = center + radius * Math.sin(rad);
+        const x = centerX + radiusX * Math.cos(rad);
+        const y = centerY + radiusY * Math.sin(rad);
 
         const seatDiv = document.createElement('div');
         seatDiv.className = 'seat';
@@ -530,14 +614,9 @@
         seatDiv.style.top = y + 'px';
         seatDiv.onclick = () => openGiftModal(idx, p.name);
 
-        const giftEmoji = seatGifts[idx] || '☕';
-        seatDiv.innerHTML = `
-          <div class="avatar-frame"><img src="${p.avatar}" /></div>
-          <span class="kisses">${p.kisses}</span>
-          <span class="gift-badge">${giftEmoji}</span>
-          <div class="name">${p.name}</div>
-        `;
-        container.appendChild(seatDiv);
+        const giftEmoji = seatGifts[idx] || '';
+        seatDiv.innerHTML = `<div class="avatar-frame"><img src="${p.avatar}" /></div><span class="kisses">${p.kisses}</span>${giftEmoji ? `<span class="gift-badge">${giftEmoji}</span>` : ''}<div class="name">${p.name}</div>`;
+        arena.appendChild(seatDiv);
       });
 
       const status = document.getElementById('center-status');
@@ -548,7 +627,7 @@
         controls.innerHTML = '';
       } else if (table.state === 'READY_TO_SPIN') {
         const turnPlayer = table.players[table.turnSeat];
-        status.innerText = `Navbat:\n${turnPlayer ? turnPlayer.name : ''}`;
+        status.innerText = `Navbat: ${turnPlayer ? turnPlayer.name : ''}`;
         if (table.turnSeat === mySeat) {
           controls.innerHTML = `<button class="btn-spin" onclick="spin()">🍾 Aylantirish</button>`;
         } else {
@@ -597,6 +676,10 @@
         input.value = '';
       }
     }
+
+    window.addEventListener('resize', () => {
+      if (currentTable) renderTable(currentTable);
+    });
   </script>
 </body>
 </html>
