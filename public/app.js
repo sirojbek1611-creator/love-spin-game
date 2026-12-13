@@ -13,6 +13,7 @@ function startGame(gender) {
         tgId: user?.id || Math.random().toString(36).substr(2, 9),
         name: user?.first_name || 'Ўйинчи_' + Math.floor(Math.random() * 100),
         photo: user?.photo_url || 'https://flaticon.com',
+
         gender: gender
     });
 }
