@@ -1,56 +1,64 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LOVE SPIN ❤️</title>
-<link rel="stylesheet" href="/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LOVE SPIN ❤️</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header>
-<strong>❤️ LOVE SPIN</strong>
-<span id="online">0/10</span>
-</header>
-<main>
-<section class="join" id="joinBox">
-<input id="name" maxlength="24" placeholder="Ismingiz yoki nik">
-<button id="joinBtn">Stolga kirish</button>
-</section>
-<section class="table-wrap">
-<div class="table">
-<div class="center">
-<div class="bottle">🍾</div>
-<button id="spinBtn">AYLANTIR</button>
-<p id="spinResult">O‘yinchilarni kutyapmiz</p>
-</div>
-<div id="seats" class="seats"></div>
-</div>
-</section>
-<section class="controls">
-<button id="profileBtn">Profilim</button>
-<button id="rankingBtn">Umumiy reyting</button>
-</section>
-<section class="music">
-<b>🎧 Stol musiqasi:</b>
-<span id="songTitle">Hali qo‘shiq tanlanmagan</span>
-<div class="inline">
-<input id="songInput" placeholder="Qo‘shiq nomi">
-<button id="songBtn">E’lon qilish</button>
-</div>
-<small>Bu versiya audio uzatmaydi.</small>
-</section>
-<section class="chat">
-<h3>💬 Suhbat</h3>
-<div id="messages"></div>
-<div class="inline">
-<input id="chatInput" maxlength="180" placeholder="Xabar yozing">
-<button id="sendBtn">Yuborish</button>
-</div>
-</section>
-<section id="panel" class="panel hidden"></section>
-</main>
-<script src="/socket.io/socket.io.js"></script>
-<script src="/app.js"></script>
+  <header>
+    <strong>❤️ LOVE SPIN</strong>
+    <span id="online">0/10</span>
+  </header>
+
+  <main>
+    <section class="join" id="joinBox">
+      <input id="name" maxlength="24" placeholder="Ismingiz yoki nik">
+      <button id="joinBtn">Stolga kirish</button>
+    </section>
+
+    <section class="table-wrap">
+      <div id="table" class="table">
+        <div id="spinResult">
+          <div>
+            <div style="font-size: 28px;">🍾</div>
+            <button id="spinBtn">AYLANTIR</button>
+            <p id="statusText">O‘yinchilarni kutyapmiz</p>
+          </div>
+        </div>
+        <div id="seats" class="seats"></div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button id="profileBtn">Profilim</button>
+      <button id="rankingBtn">Umumiy reyting</button>
+    </section>
+
+    <section class="music">
+      <b>🎧 Stol musiqasi:</b>
+      <span id="songTitle">Hali qo‘shiq tanlanmagan</span>
+      <div class="inline">
+        <input id="songInput" placeholder="Qo‘shiq nomi">
+        <button id="songBtn">E’lon qilish</button>
+      </div>
+      <small>Bu versiya audio uzatmaydi.</small>
+    </section>
+
+    <section id="chat" class="chat">
+      <h3>💬 Suhbat</h3>
+      <div id="messages"></div>
+      <div class="inline">
+        <input id="chatInput" maxlength="180" placeholder="Xabar yozing">
+        <button id="sendBtn">Yuborish</button>
+      </div>
+    </section>
+
+    <section id="panel" class="panel hidden"></section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
 </body>
 </html>
