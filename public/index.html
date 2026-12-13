@@ -383,3 +383,53 @@
   </script>
 </body>
 </html>
+    // Bir o'yinchidan ikkinchisiga uchib boruvchi animatsiya
+    function flyEmoji(fromSeat, toSeat, emoji) {
+      const seats = document.querySelectorAll('.seat');
+      const fromEl = document.querySelector(`.seat[data-seat="${fromSeat}"]`);
+      const toEl = document.querySelector(`.seat[data-seat="${toSeat}"]`);
+      if (!fromEl || !toEl) return;
+
+      const start = fromEl.getBoundingClientRect();
+      const end = toEl.getBoundingClientRect();
+
+      const flyer = document.createElement('div');
+      flyer.innerText = emoji;
+      flyer.style.position = 'fixed';
+      flyer.style.left = (start.left + start.width / 2 - 20) + 'px';
+      flyer.style.top = (start.top + start.height / 2 - 20) + 'px';
+      flyer.style.fontSize = '38px';
+      flyer.style.zIndex = '999';
+      flyer.style.pointerEvents = 'none';
+      flyer.style.transition = 'all 0.85s cubic-bezier(0.25, 1, 0.5, 1)';
+      document.body.appendChild(flyer);
+
+      requestAnimationFrame(() => {
+        flyer.style.left = (end.left + end.width / 2 - 20) + 'px';
+        flyer.style.top = (end.top + end.height / 2 - 20) + 'px';
+        flyer.style.transform = 'scale(1.4)';
+      });
+
+      setTimeout(() => {
+        flyer.style.opacity = '0';
+        setTimeout(() => flyer.remove(), 300);
+      }, 850);
+    }
+
+    socket.on('kiss_success', ({ s1, s2 }) => {
+      const n1 = currentTable.seats[s1]?.first_name || '';
+      const n2 = currentTable.seats[s2]?.first_name || '';
+      // Ikkala tomondan bir-biriga bo'sa uchadi!
+      flyEmoji(s1, s2, '💋');
+      setTimeout(() => flyEmoji(s2, s1, '💋'), 250);
+      addChat('💋', `<b>${n1}</b> va <b>${n2}</b> bo‘sa almashishdi!`);
+    });
+
+    socket.on('gift_received', ({ senderSeat, targetSeat, gift, senderName, targetName }) => {
+      // Yuboruvchidan qabul qiluvchiga sovg'a uchib boradi!
+      flyEmoji(senderSeat, targetSeat, gift);
+      addChat('🎁', `<b>${senderName}</b> ➔ <b>${targetName}</b> ga ${gift} sovg‘a qildi!`);
+    });
+        div.className = 'seat';
+        div.setAttribute('data-seat', idx);
+<div class="gift-item" onclick="sendGift('💋', 1)">💋<span>1 ❤️</span></div>
