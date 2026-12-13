@@ -7,210 +7,192 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname)));
 
-// Faol stollar xotirasi
-const tables = {};
-const MAX_SEATS = 10;
+const MAX_SEATS = 8;
+let table = {
+  id: 7007,
+  seats: Array(MAX_SEATS).fill(null),
+  currentTurn: 0,
+  state: 'waiting', // waiting, spinning, voting
+  targetSeat: null,
+  votes: {}
+};
 
-function getOrCreateTable() {
-  for (const id in tables) {
-    if (tables[id].players.filter(p => p !== null).length < MAX_SEATS) {
-      return tables[id];
+// Virtual botlar ro'yxati
+const BOTS = [
+  { id: 'bot1', first_name: 'Madina', photo_url: 'https://dicebear.com', isBot: true },
+  { id: 'bot2', first_name: 'Jasur', photo_url: 'https://dicebear.com', isBot: true },
+  { id: 'bot3', first_name: 'Zarina', photo_url: 'https://dicebear.com', isBot: true },
+  { id: 'bot4', first_name: 'Sardor', photo_url: 'https://dicebear.com', isBot: true },
+  { id: 'bot5', first_name: 'Nilufar', photo_url: 'https://dicebear.com', isBot: true }
+];
+
+function fillWithBots() {
+  let botIndex = 0;
+  for (let i = 0; i < MAX_SEATS; i++) {
+    if (!table.seats[i] && botIndex < BOTS.length) {
+      table.seats[i] = { ...BOTS[botIndex], kisses: Math.floor(Math.random() * 15), gift: null };
+      botIndex++;
     }
   }
-  const newId = 'table_' + Date.now();
-  tables[newId] = {
-    id: newId,
-    players: Array(MAX_SEATS).fill(null),
-    turnSeat: 0,
-    state: 'WAITING', // WAITING, SPINNING, VOTING
-    targetSeat: null,
-    votes: {},
-    timer: null
-  };
-  return tables[newId];
 }
 
-function nextTurn(table) {
-  clearTimeout(table.timer);
-  const activeSeats = table.players
-    .map((p, idx) => (p ? idx : -1))
-    .filter(idx => idx !== -1);
+function getOccupiedSeats() {
+  return table.seats.map((s, idx) => (s ? idx : -1)).filter(idx => idx !== -1);
+}
 
-  if (activeSeats.length < 2) {
-    table.state = 'WAITING';
-    io.to(table.id).emit('table_update', sanitizeTable(table));
+function nextTurn() {
+  const occupied = getOccupiedSeats();
+  if (occupied.length < 2) {
+    table.state = 'waiting';
+    io.emit('table_update', table);
     return;
   }
 
-  // Keyingi aktiv o'yinchini topish
-  let nextIdx = activeSeats.find(s => s > table.turnSeat);
-  if (nextIdx === undefined) nextIdx = activeSeats[0];
-
-  table.turnSeat = nextIdx;
-  table.state = 'READY_TO_SPIN';
-  table.targetSeat = null;
+  table.state = 'spinning';
   table.votes = {};
+  let currentIdx = occupied.indexOf(table.currentTurn);
+  let nextIdx = (currentIdx + 1) % occupied.length;
+  table.currentTurn = occupied[nextIdx];
 
-  io.to(table.id).emit('table_update', sanitizeTable(table));
+  io.emit('table_update', table);
 
-  // 15 soniyada aylantirmasa avtomatik aylanadi
-  table.timer = setTimeout(() => {
-    if (table.state === 'READY_TO_SPIN') {
-      spinBottle(table);
-    }
-  }, 15000);
+  // Agar navbat botga kelsa, 2 soniyadan keyin o'zi aylantiradi
+  const activePlayer = table.seats[table.currentTurn];
+  if (activePlayer && activePlayer.isBot) {
+    setTimeout(() => {
+      if (table.state === 'spinning') spinBottle(table.currentTurn);
+    }, 2500);
+  }
 }
 
-function spinBottle(table) {
-  clearTimeout(table.timer);
-  const activeSeats = table.players
-    .map((p, idx) => (p && idx !== table.turnSeat ? idx : -1))
-    .filter(idx => idx !== -1);
+function spinBottle(spinnerSeat) {
+  const occupied = getOccupiedSeats().filter(s => s !== spinnerSeat);
+  if (occupied.length === 0) return;
 
-  if (activeSeats.length === 0) return;
-
-  const targetSeat = activeSeats[Math.floor(Math.random() * activeSeats.length)];
+  const targetSeat = occupied[Math.floor(Math.random() * occupied.length)];
   table.targetSeat = targetSeat;
-  table.state = 'SPINNING';
+  table.state = 'voting';
 
-  // Har bir o'rin 36 gradusdan (360 / 10)
-  const targetAngle = 360 * 5 + targetSeat * 36;
+  // Har bir o'rindiq burchagi (8 o'rindiq = 45 gradusdan)
+  const targetAngle = targetSeat * (360 / MAX_SEATS);
+  const totalAngle = 1440 + targetAngle; // 4 marta to'liq aylanish + nishon
+  const duration = 3500;
 
-  io.to(table.id).emit('spin_bottle', {
-    spinnerSeat: table.turnSeat,
-    targetSeat: targetSeat,
-    angle: targetAngle,
-    duration: 4000
-  });
+  io.emit('spin_bottle', { angle: totalAngle, duration, spinnerSeat, targetSeat });
 
-  // 4 soniyadan keyin o'pish/rad etish bosqichi boshlanadi
-  table.timer = setTimeout(() => {
-    table.state = 'VOTING';
-    table.votes = {};
-    io.to(table.id).emit('start_voting', {
-      spinnerSeat: table.turnSeat,
-      targetSeat: table.targetSeat
+  setTimeout(() => {
+    io.emit('start_voting', { spinnerSeat, targetSeat });
+
+    // Botlar avtomatik ovoz berishi
+    [spinnerSeat, targetSeat].forEach(seatIdx => {
+      const p = table.seats[seatIdx];
+      if (p && p.isBot) {
+        setTimeout(() => handleVote(seatIdx, true), 1500 + Math.random() * 1500);
+      }
     });
 
-    // 10 soniya ovoz berish vaqti
-    table.timer = setTimeout(() => {
-      finishVoting(table);
-    }, 10000);
-  }, 4000);
+    // 8 soniyada ovoz berish tugaydi
+    setTimeout(() => {
+      if (table.state === 'voting') finishVoting();
+    }, 8000);
+  }, duration);
 }
 
-function finishVoting(table) {
-  clearTimeout(table.timer);
-  const p1 = table.players[table.turnSeat];
-  const p2 = table.players[table.targetSeat];
+function handleVote(seat, liked) {
+  if (table.state !== 'voting') return;
+  table.votes[seat] = liked;
+  io.emit('vote_update', { seat, liked });
 
-  const v1 = table.votes[table.turnSeat];
-  const v2 = table.votes[table.targetSeat];
+  if (table.votes[table.currentTurn] !== undefined && table.votes[table.targetSeat] !== undefined) {
+    finishVoting();
+  }
+}
 
-  if (p1 && p2 && v1 === 'kiss' && v2 === 'kiss') {
-    p1.kisses += 1;
-    p2.kisses += 1;
-    io.to(table.id).emit('kiss_result', {
-      success: true,
-      seat1: table.turnSeat,
-      seat2: table.targetSeat
-    });
+function finishVoting() {
+  const s1 = table.currentTurn;
+  const s2 = table.targetSeat;
+  const mutualKiss = table.votes[s1] === true && table.votes[s2] === true;
+
+  if (mutualKiss) {
+    if (table.seats[s1]) table.seats[s1].kisses += 1;
+    if (table.seats[s2]) table.seats[s2].kisses += 1;
+    io.emit('kiss_success', { s1, s2 });
   } else {
-    io.to(table.id).emit('kiss_result', {
-      success: false,
-      seat1: table.turnSeat,
-      seat2: table.targetSeat
-    });
+    io.emit('kiss_rejected');
   }
 
-  setTimeout(() => nextTurn(table), 3000);
-}
-
-function sanitizeTable(table) {
-  return {
-    id: table.id,
-    players: table.players,
-    turnSeat: table.turnSeat,
-    state: table.state,
-    targetSeat: table.targetSeat
-  };
+  table.state = 'cooldown';
+  io.emit('table_update', table);
+  setTimeout(nextTurn, 3000);
 }
 
 io.on('connection', (socket) => {
-  socket.on('join_game', (userData) => {
-    const table = getOrCreateTable();
-    const emptySeat = table.players.findIndex(p => p === null);
+  let mySeat = -1;
 
-    const player = {
-      socketId: socket.id,
-      tgId: userData.id || socket.id,
-      name: userData.first_name || 'O‘yinchi',
-      avatar: userData.photo_url || `https://dicebear.com{socket.id}`,
+  socket.on('join_game', (user) => {
+    fillWithBots();
+    // Bo'sh joy yoki bot o'rnini egallash
+    mySeat = table.seats.findIndex(s => s === null);
+    if (mySeat === -1) mySeat = table.seats.findIndex(s => s && s.isBot);
+    if (mySeat === -1) mySeat = 0;
+
+    table.seats[mySeat] = {
+      id: user.id,
+      first_name: user.first_name || 'O‘yinchi',
+      photo_url: user.photo_url || `https://dicebear.com{user.id}`,
       kisses: 0,
-      seat: emptySeat
+      gift: null,
+      socketId: socket.id
     };
 
-    table.players[emptySeat] = player;
-    socket.join(table.id);
-    socket.tableId = table.id;
-    socket.seat = emptySeat;
+    socket.emit('joined', { seat: mySeat, table });
+    io.emit('table_update', table);
+    io.emit('chat_message', { sender: 'Tizim', text: `${user.first_name} stolga qo‘shildi! 🎉` });
 
-    socket.emit('joined', { seat: emptySeat, table: sanitizeTable(table) });
-    io.to(table.id).emit('table_update', sanitizeTable(table));
-
-    // Kamida 2 kishi bo'lsa o'yinni boshlash
-    const count = table.players.filter(p => p !== null).length;
-    if (count >= 2 && table.state === 'WAITING') {
-      nextTurn(table);
+    if (table.state === 'waiting') {
+      nextTurn();
     }
   });
 
   socket.on('request_spin', () => {
-    const table = tables[socket.tableId];
-    if (table && table.state === 'READY_TO_SPIN' && table.turnSeat === socket.seat) {
-      spinBottle(table);
+    if (mySeat === table.currentTurn && table.state === 'spinning') {
+      spinBottle(mySeat);
     }
   });
 
-  socket.on('vote', (choice) => {
-    const table = tables[socket.tableId];
-    if (!table || table.state !== 'VOTING') return;
-    if (socket.seat === table.turnSeat || socket.seat === table.targetSeat) {
-      table.votes[socket.seat] = choice; // 'kiss' yoki 'pass'
-      if (
-        table.votes[table.turnSeat] !== undefined &&
-        table.votes[table.targetSeat] !== undefined
-      ) {
-        finishVoting(table);
-      }
+  socket.on('send_vote', (liked) => {
+    if (mySeat === table.currentTurn || mySeat === table.targetSeat) {
+      handleVote(mySeat, liked);
     }
   });
 
-  socket.on('chat_message', (msg) => {
-    const table = tables[socket.tableId];
-    if (!table || !msg.trim()) return;
-    const player = table.players[socket.seat];
-    if (player) {
-      io.to(table.id).emit('chat_message', {
-        name: player.name,
-        text: msg.slice(0, 100)
-      });
+  // SINXRON SOVG'ALAR (PODARKALAR)
+  socket.on('send_gift', ({ targetSeat, gift, senderName }) => {
+    if (table.seats[targetSeat]) {
+      table.seats[targetSeat].gift = gift;
+      const targetName = table.seats[targetSeat].first_name;
+      // Hamma o'yinchilarga bir vaqtda yuborish
+      io.emit('gift_received', { targetSeat, gift, senderName, targetName });
+      io.emit('table_update', table);
     }
+  });
+
+  socket.on('send_chat', (msg) => {
+    io.emit('chat_message', msg);
   });
 
   socket.on('disconnect', () => {
-    const table = tables[socket.tableId];
-    if (table && socket.seat !== undefined) {
-      table.players[socket.seat] = null;
-      io.to(table.id).emit('table_update', sanitizeTable(table));
-      if (table.turnSeat === socket.seat) {
-        nextTurn(table);
-      }
+    if (mySeat !== -1 && table.seats[mySeat]?.socketId === socket.id) {
+      table.seats[mySeat] = null;
+      fillWithBots();
+      io.emit('table_update', table);
     }
   });
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`Server ${PORT}-portda ishlamoqda`));
+server.listen(PORT, () => {
+  console.log(`Server ${PORT}-portda ishlamoqda`);
+});
