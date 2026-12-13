@@ -196,3 +196,39 @@ const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
   console.log(`Server ${PORT}-portda ishlamoqda`);
 });
+function finishVoting() {
+  const s1 = table.currentTurn;
+  const s2 = table.targetSeat;
+  const mutualKiss = table.votes[s1] === true && table.votes[s2] === true;
+
+  if (mutualKiss) {
+    if (table.seats[s1]) table.seats[s1].kisses += 1;
+    if (table.seats[s2]) table.seats[s2].kisses += 1;
+    io.emit('kiss_success', { s1, s2 });
+  } else {
+    io.emit('kiss_rejected');
+  }
+
+  table.state = 'cooldown';
+  io.emit('table_update', table);
+  setTimeout(nextTurn, 3000);
+}
+  // Sinxron uchuvchi sovg'a yuborish
+  socket.on('send_gift', ({ targetSeat, gift, cost }) => {
+    const sender = table.seats[mySeat];
+    const target = table.seats[targetSeat];
+    if (!sender || !target || sender.hearts < cost) return;
+
+    sender.hearts -= cost;
+    target.gift = gift;
+
+    socket.emit('hearts_update', sender.hearts);
+    io.emit('gift_received', {
+      senderSeat: mySeat,
+      targetSeat,
+      gift,
+      senderName: sender.first_name,
+      targetName: target.first_name
+    });
+    io.emit('table_update', table);
+  });
